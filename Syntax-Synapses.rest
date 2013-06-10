@@ -1,3 +1,5 @@
+Syntax Questions: Synapses
+
 Synapse creation
 ----------------
 
