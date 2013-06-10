@@ -1,0 +1,183 @@
+Syntax questions: Refractoriness
+================================
+
+Current system
+--------------
+
+Three state variables, ``is_active``, ``refractory_until`` and ``refractory``, the thresholding template sets::
+
+    refractory_until[spikes] = t + refractory[spikes]
+
+And the state updater abstract code starts with::
+
+    is_active = t > refractory_until
+
+Equations can contain ``(active)`` to signal an equation that shouldn't be integrated during refractoriness (i.e. the variable is clamped). This is implemented by multiplying the RHS with ``is_active``.
+
+Questions
+---------
+* Should we use ``refractory_until`` or rather something like ``lastspike`` (for more consistency with the ``lastupdate`` variable in ``Synapses``? Disadvantage: We'd have to set the initial value to something like ``-inf`` in the beginning.
+* Is ``(active)`` clear. Proposed alternatives: ``when-active``, ``only-active``, ``active-only``, ``on-active``, ``unless-refractory``, ...
+* Having two state variables ``refractory_until`` and ``refractory`` is redundant when the refractoriness is the same across neurons. Instead we can have only one state variable ``refractory_until`` by default (see below).
+
+Two-state-variable system
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+We can automatically generate ``refractory_until = t + refractory`` statements. The question is how to set the ``refractory`` expression. There are (at least) three options:
+
+1. Access it as if it were a state variable, even though it isn't. This variable could be set to a string expression. Con: This might lead to confusion and the interpretation of the string would differ from other state variables. Therefore I (Marcel) would vote against this solution.
+2. Set it as a keyword in the ``NeuronGroup`` constructor. Pro: Explicit, similar to Brian 1. Con: Additional keyword, similarity to Brian 1 could also lead to confusion (specifying it alone does not enable any refractoriness). 
+3. Automatically replace statements of the form ``refractory == X`` by ``refractoriness_until = t + X`` in the reset code. Pro: All the refractoriness is handled in the reset code, Con: Needs special handling (error messages) for reset statements that use `refractory` in other ways (e.g. ``refractory += ...``).
+
+For option 1 and 2 we'd also have to specify at which point (i.e. beginning or end) of the reset code the statement is added, this is made explicit in option 3.
+
+
+Examples
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+**Clamped variable, one refractory period for all cells**
+
+*Option 1:*
+
+.. code::
+
+    G = NeuronGroup(N, model='dv/dt = -v / tau : 1 (active)', threshold='v>0', reset='v=0')
+    G.refractory = 2*ms
+
+*Option 2:*
+
+.. code::
+
+    G = NeuronGroup(N, model='dv/dt = -v / tau : 1 (active)', threshold='v>0', reset='v=0',
+                    refractory=2*ms)
+
+*Option 3:*
+
+.. code::
+
+    G = NeuronGroup(N, model='dv/dt = -v / tau : 1 (active)', threshold='v>0', reset='v=0; refractory=2*ms')
+
+Reset code (in all cases)::
+
+    v = 0
+    refractory_until = t + 2*ms
+
+
+**No spiking in refractory period**
+
+*Option 1:*
+
+.. code::
+
+    G = NeuronGroup(N, model='dv/dt = -v / tau : 1', threshold='is_active*(v>0)', reset='v=0')
+    G.refractory = 2*ms
+
+*Option 2:*
+
+.. code::
+
+    G = NeuronGroup(N, model='dv/dt = -v / tau : 1', threshold='is_active*(v>0)', reset='v=0',
+                    refractory=2*ms)
+
+*Option 3:*
+
+.. code::
+
+    G = NeuronGroup(N, model='dv/dt = -v / tau : 1', threshold='is_active*(v>0)', reset='v=0;refractory=2*ms')
+
+Reset code (in all cases)::
+
+    v = 0
+
+**One refractory period per cell**
+
+*Option 1:*
+.. code::
+
+    G = NeuronGroup(N, model='''dv/dt = -v / tau : 1
+                                refractoriness : second''', threshold='is_active*(v>0)', reset='v=0')
+    G.refractoriness = np.linspace(1*ms, 5*ms, N)
+    G.refractory = 'refractoriness'
+
+*Option 2:*
+
+.. code::
+
+    G = NeuronGroup(N, model='''dv/dt = -v / tau : 1
+                                refractoriness : second''', threshold='is_active*(v>0)', reset='v=0',
+                                refractory='refractoriness')
+    G.refractoriness = np.linspace(1*ms, 5*ms, N)
+
+*Option 3:*
+
+.. code::
+
+    G = NeuronGroup(N, model='''dv/dt = -v / tau : 1
+                                refractoriness : second''', threshold='is_active*(v>0)',
+                    reset='v=0; refractory=refractoriness')
+    G.refractoriness = np.linspace(1*ms, 5*ms, N)
+
+Reset code (in all cases)::
+
+   v = 0
+   refractory_until = t + refractoriness
+
+**Random refractoriness (changes after every spike)**
+
+*Option 1:*
+
+.. code::
+
+    G = NeuronGroup(N, model='dv/dt = -v / tau : 1', threshold='is_active*(v>0)',reset='v=0')
+    G.refractory = '1*ms + rand() * ms'
+
+*Option 2:*
+
+.. code::
+
+    G = NeuronGroup(N, model='dv/dt = -v / tau : 1', threshold='is_active*(v>0)',reset='v=0',
+                    refractory='1*ms + rand() * ms')
+
+*Option 3:*
+
+.. code::
+
+    G = NeuronGroup(N, model='dv/dt = -v / tau : 1', threshold='is_active*(v>0)'
+                    reset='v=0; refractory = 1*ms + rand() * ms')
+
+Reset code (in all cases)::
+
+    v = 0
+    refractory_until = t + 1*ms + rand() * ms
+
+**Adaptive refractoriness (increases after every spike)**
+
+*Option 1:*
+
+.. code::
+
+    G = NeuronGroup(N, model='''dv/dt = -v / tau : 1
+                                drefractoriness/dt = (1*ms -refractoriness) / (50*ms) : second''',
+                    threshold='v>0', reset='v=0; refractoriness += 0.5*ms')
+    G.refractory = 'refractoriness'
+
+*Option 2:*
+
+.. code::
+
+    G = NeuronGroup(N, model='''dv/dt = -v / tau : 1
+                                drefractoriness/dt = (1*ms -refractoriness) / (50*ms) : second''',
+                    threshold='v>0', reset='v=0; refractoriness += 0.5*ms', refractory='refractoriness')
+
+*Option 3:*
+
+.. code::
+
+    G = NeuronGroup(N, model='''dv/dt = -v / tau : 1
+                                drefractoriness/dt = (1*ms -refractoriness) / (50*ms) : second''',
+                    threshold='v>0', reset='v=0; refractoriness += 0.5*ms; refractory=refractoriness')
+
+Reset code (in all cases)::
+
+    v = 0
+    refractoriness += 0.5*ms
+    refractory_until = t + refractoriness
