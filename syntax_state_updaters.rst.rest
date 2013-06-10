@@ -1,0 +1,23 @@
+Syntax Questions: State Updaters
+================================
+
+Currently, explicit state updater descriptions look like this::
+
+    k = dt * f(x,t)
+    return x + dt*f(x +  k/2, t + dt/2)
+
+Using ``return`` introduces a programming language statement into an otherwise more mathematical formulation. We could instead consider the following:
+
+1. Use an expression in the last line that is returned::
+
+    x + dt*f(x +  k/2, t + dt/2)
+
+2. Assign the result to ``x``::
+
+    x = x + dt*f(x +  k/2, t + dt/2)
+
+3. Assign the result to a new symbol ``x_new``::
+
+    x_new = x + dt*f(x +  k/2, t + dt/2)
+
+The last option would also have the advantage to be useful for a future implementation of implicit state updaters. A backward Euler integrator could be formulated as ``x_new = x + dt*f(x_new, t+dt)``. My (Marcel) preference is number 3, it is reasonable class to a mathematical formulation of the algorithm and explicit (in contrast to number 1).
