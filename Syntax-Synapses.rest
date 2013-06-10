@@ -1,0 +1,8 @@
+Synapse creation
+----------------
+
+State variable access
+---------------------
+
+Delay variable access
+---------------------
