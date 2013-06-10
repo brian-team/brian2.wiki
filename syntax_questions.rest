@@ -3,4 +3,4 @@ Syntax Questions
 
 Questions that we should discuss:
 
-* `syntax_refractoriness <>`_
+* `Syntax questions: Refractoriness <>`_
