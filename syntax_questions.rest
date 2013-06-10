@@ -3,6 +3,6 @@ Syntax Questions
 
 Questions that we should discuss:
 
-* `State updater descriptions <https://github.com/brian-team/brian2/wiki/syntax_state_updaters>`_
-* `Refractoriness <https://github.com/brian-team/brian2/wiki/syntax_refractoriness>`_
-* `Synapses <https://github.com/brian-team/brian2/wiki/syntax_synapses>`_
+* `State updater descriptions <https://github.com/brian-team/brian2/wiki/Syntax-State-Updaters>`_
+* `Refractoriness <https://github.com/brian-team/brian2/wiki/Syntax-Refractoriness>`_
+* `Synapses <https://github.com/brian-team/brian2/wiki/Syntax-Synapses>`_
