@@ -91,6 +91,7 @@ Reset code (in all cases)::
 **One refractory period per cell**
 
 *Option 1:*
+
 .. code::
 
     G = NeuronGroup(N, model='''dv/dt = -v / tau : 1
