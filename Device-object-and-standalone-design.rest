@@ -8,3 +8,6 @@ The separation will be implemented by an API connecting the semantic engine to t
 - **Accessing and modifying arrays**. If the user code accesses an array via, e.g. `NeuronGroup`, then the array will not be directly modified by `NeuronGroup` but rather the modification suggested by the user will be sent to the array object returned by `Device`. In practice, this will not always be flexible enough so in runtime mode the user will be able to access the array directly, but this will raise errors in standalone mode so we will encourage users not to do so.
 - **Code objects**. The majority of computations will be carried out by `CodeObject` objects. These objects are essentially a block of code operating on a namespace (dictionary of name/value pairs).
 
+In standalone mode, a considerable quantity of code needs to be generated. For the C++ and Android standalone modes, we will organise this into two chunks. One will be called `brianlib`, and will consist of a library of code in the target language. The other will be a set of template files in the Jinja2 format that will be translated by the `Device` object. Every Brian 2 object has a unique name, and these unique names will be used as variable names in the target code.
+
+Translation of code into the syntax of different languages will be handled by the `brian2.codegen` package, namely the `Language` object.
