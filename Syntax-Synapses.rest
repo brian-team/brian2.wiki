@@ -4,8 +4,38 @@ Syntax Questions: Synapses
 Synapse creation
 ----------------
 
+Changes to Brian 1 syntax to consider:
+
+* use an explicit syntax for creation, instead of using ``__setitem__`` directly on the group. E.g. ``S.num_synapses[:, :] = 1`` instead of ``S[:, :] = 1``.
+* Setting a value twice shouldn't be additive, instead one would use ``+=`` in this case. Until we find a good solution that allows to delete synapses, lowering the number of synapses for a connection should raise an error.
+* Re-consider the direct use of floats, e.g. ``S.num_synapses[:, :] = 0.2`` is less explicit than ``S.num_synapses[:, :] = 'rand() < 0.2'``. It also doesn't scale in any meaningful way to values above 1.
+* Using strings as indices? E.g. ``S.num_synapses['i != j'] = 'rand() < 0.2'`` is more readable than ``S.num_synapses[:, :] = '(i != j) * (rand() < 0.2)'``.
+
 State variable access
 ---------------------
 
+First question concerning reference vs. value semantics:
+
+* Should ``v=G.v; v[:]=0`` change the state variable values? This is equivalent to ``G.v[:] = 0``.
+* Should ``G.v += 1`` work?
+
+The big question is about the semantics of array variable access, i.e. statements of the form ``G.v[i, j, k]``. We want a clearly specified, intuitive and useful syntax that is easy to explain and works for all combinations of integers, numpy arrays and slices. Brian 1 evades these questions by only allowing to combine the three-index syntax with integer values for ``i`` and ``j``.
+
+Since the shape of the returned array (or the "virtual shape" that is used for setting values) is always flat, it can be useful to get information about which position in this array corresponds to which indices. E.g. when doing ``S.w[:2, :2] = [1, 1, 2, 2]``, does this set all the weights for the first *pre-synaptic* cell to 1? Or instead all weights targetting the first *post-synaptic* neuron? The suggested solution is to have "virtual" index variables that can be accessed using the same syntax: In the above example ``S.i[:2, :2]`` might return ``[0, 0, 1, 1]`` while ``S.j[:2, :2]`` returns ``[0, 1, 0, 1]``. The same mechanism would be used for evaluating string assignments, i.e. ``S.var[I, J, K] = 'func(i, j, k)'``  is equivalent to ``S.var[I, J, K] = func(S.i[I, J, K]. S.j[I, J, K], S.k[I, J, K])``.
+
+TODO: List the various different semantics with examples showing the differences
+
 Delay variable access
 ---------------------
+
+In the new Synapses class, the delay array and the `SpikeQueue` are contained in the objects that execute the pre respectively post codes. This also allows for a simple implementation of multiple pre (or postsynaptic) pathways by adding another of these objects. Since the delays are saved in these objects, the notation closest to the implementation would be to set ``S.pre.delay[...] = ...`` instead of ``S.delay_pre[...] = ...`` and same for post.
+
+Questions:
+
+* Should we keep the shortcut ``S.delay == S.pre.delay`` (I'd say yes, it's the most common use case)
+* Should we have ``S.delay_pre == S.pre.delay`` and ``S.delay_post == S.post.delay`` as well? (I'm less sure, postsynaptic delays are very rare and the syntax isn't shorter)
+
+Other questions
+---------------
+
+*Lumped variables*: Currently, the syntax is ``G.var = S.var``. This is not very explicit and is also not easy to extend (e.g. for non-linear summation). It also has implications for the reference/value semantics (see `State variable access`_). Suggestion: Replace it with an explicit syntax, e.g. ``G.var = synaptic_sum(S, 'var')``.
