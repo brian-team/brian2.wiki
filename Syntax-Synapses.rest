@@ -83,6 +83,11 @@ An existing synapse (i, j, k) matches if either (a) there are no arrays, and i=I
 **Option 4**:
 Same as above but also raise an ``IndexError`` if one of I, J, K is not a slice and one of its indices has not been used. E.g. the given synaptic index is ``[0, 1]`` but no connection has a second synapse. 
 
+More string notation
+~~~~~~~~~~~~~~~~~~~~
+
+Another nice feature would be to be able to write e.g. ``S.w['i>j'] = 1; S.w['i<j'] = -1``, or even ``S.w['i>j']='rand()'; S.w['i<j']='-rand()'``. I think this notation would actually be better than all of the options above in most cases.
+
 Delay variable access
 ---------------------
 
