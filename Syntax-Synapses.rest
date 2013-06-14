@@ -32,29 +32,33 @@ The following table lists examples where the options differ (note that all revol
 
 This assumes that ``S1`` is a 2x2 connection matrix connected according to ``i != j``.
 
-======================== ========== =========== ======== ========== ===============
-Expression               Option 1   Option 2    Option 3 Option 4   Brian 1
-======================== ========== =========== ======== ========== ===============
-``S1.w[0, 0]``           IndexError 0           0        IndexError 0
-``S1.w[:, :, 0]``        2          2           2        2          not implemented  
-``S1.w[:, :, 1]``        IndexError IndexError  0        IndexError not implemented
-``S1.w[:, :, 1:]``       IndexError 0           0        0          not implemented 
-``S1.w[:, :, [0, 1]]``   2          IndexError  2        IndexError not implemented
-``S1.w[0, 0, :]``        IndexError 0           0        IndexError 0
-======================== ========== =========== ======== ========== ===============
+**Question:** The numbers are the numbers of synapses returned if you are attempting to set values? I think the semantics for get and set might be different. For example ``S1.w[0,0]`` should maybe return 0 (debatable?), but ``S1.w[0,0]=1`` should raise an ``IndexError``.
+
+**Note:** In the table below, for ``S1.w[0,0]`` option 3 will raise an ``IndexError`` if ``k=0`` by default, but give 0 synapses if ``k=:`` by default. I'm not sure which is the best behaviour globally. I'm thinking that maybe the default behaviour if ``k`` is ignored is to assume ``k=0`` because 95% of the time users will only use one synapse.
+
+======================== ========== =========== ======== ========== =============== ===========
+Expression               Option 1   Option 2    Option 3 Option 4   Brian 1         Dan's ideal
+======================== ========== =========== ======== ========== =============== ===========
+``S1.w[0, 0]``           IndexError 0           0        IndexError 0               IndexError
+``S1.w[:, :, 0]``        2          2           2        2          not implemented 2
+``S1.w[:, :, 1]``        IndexError IndexError  0        IndexError not implemented 0
+``S1.w[:, :, 1:]``       IndexError 0           0        0          not implemented 0
+``S1.w[:, :, [0, 1]]``   2          IndexError  2        IndexError not implemented 2
+``S1.w[0, 0, :]``        IndexError 0           0        IndexError 0               0
+======================== ========== =========== ======== ========== =============== ===========
 
 Now ``S2`` is a 2x2 connection matrix connected according to ``1 + (i != j)``, i.e. there is one synapse for all connections and two synapses for the ``i != j`` cases.
 
-========================= =========== =========== ========== ========== ===============
-Expression                Option 1    Option 2    Option 3   Option 4   Brian 1
-========================= =========== =========== ========== ========== ===============
-``S2.w[:, :, 1]``         2           IndexError  2          2          not implemented
-``S2.w[:, :, 1:]``        2           2           2          2          not implemented
-``S2.w[:, :, [0, 1]]``    6           IndexError  6          6          not implemented
-``S2.w[:, :, [0, 1, 2]]`` 6           IndexError  6          IndexError not implemented
-``S2.w[0, 0, 1:]``        IndexError  0           0          IndexError 0
-``S2.w[0, 0, [0, 1]]``    1           IndexError  IndexError IndexError IndexError
-========================= =========== =========== ========== ========== ===============
+========================= =========== =========== ========== ========== =============== ===========
+Expression                Option 1    Option 2    Option 3   Option 4   Brian 1         Dan's ideal
+========================= =========== =========== ========== ========== =============== ===========
+``S2.w[:, :, 1]``         2           IndexError  2          2          not implemented 2
+``S2.w[:, :, 1:]``        2           2           2          2          not implemented 2
+``S2.w[:, :, [0, 1]]``    6           IndexError  6          6          not implemented 6
+``S2.w[:, :, [0, 1, 2]]`` 6           IndexError  6          IndexError not implemented 6
+``S2.w[0, 0, 1:]``        IndexError  0           0          IndexError 0               0
+``S2.w[0, 0, [0, 1]]``    1           IndexError  IndexError IndexError IndexError      IndexError
+========================= =========== =========== ========== ========== =============== ===========
 
 Formal description of the options
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -74,7 +78,7 @@ Pseudo code:
 Raising ``IndexError`` if ``S.var[I, J]`` raises an ``IndexError`` or when ``synapses[K]`` raises an ``IndexError`` for standard numpy interpretation. If no synapse for ``i, j`` exist, ``synapses`` is an empty list.
 
 **Option 3**:
-An existing synapse (i, j, k) matches if either (a) there are no arrays, and i=I or i in slice I; j=J or j in slice J; k=K or k in slice K; (b) there are arrays, and there is an index l say so that i=I, i in slice I, or i=I[l]; j=J, j in slice J, or j=J[l]; k=K, k in slice k, or k=K[l]. If none of I, J or K is a slice then we expect a result of length 1 (if they are all ints) or the length of the array if at least one of them is an array. If the length of the result doesn't match that, then we raise an ``IndexError``.
+An existing synapse (i, j, k) matches if either (a) there are no arrays, and i=I or i in slice I; j=J or j in slice J; k=K or k in slice K; (b) there are arrays, and there is an index l say so that i=I, i in slice I, or i=I[l]; j=J, j in slice J, or j=J[l]; k=K, k in slice k, or k=K[l]. If none of I, J or K is a slice then we expect a result of length 1 (if they are all ints) or the length of the array if at least one of them is an array. If the length of the result doesn't match that, then we raise an ``IndexError``. This is Dan's favourite option: the reasoning being that there is a nice clearly explainable distinction between the two behaviours, if there is a slice then ``IndexError`` cannot be raised and you interpret the slice as a 'match anything' condition, whereas if there is no slice it should be interpreted as a more explicit 'I expect the following synapses to exist ...' and if they don't you should raise an error.
 
 **Option 4**:
 Same as above but also raise an ``IndexError`` if one of I, J, K is not a slice and one of its indices has not been used. E.g. the given synaptic index is ``[0, 1]`` but no connection has a second synapse. 
