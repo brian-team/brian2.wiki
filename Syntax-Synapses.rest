@@ -10,6 +10,7 @@ Changes to Brian 1 syntax to consider:
 * Setting a value twice shouldn't be additive, instead one would use ``+=`` in this case. Until we find a good solution that allows to delete synapses, lowering the number of synapses for a connection should raise an error.
 * Re-consider the direct use of floats, e.g. ``S.num_synapses[:, :] = 0.2`` is less explicit than ``S.num_synapses[:, :] = 'rand() < 0.2'``. It also doesn't scale in any meaningful way to values above 1.
 * Using strings as indices? E.g. ``S.num_synapses['i != j'] = 'rand() < 0.2'`` is more readable than ``S.num_synapses[:, :] = '(i != j) * (rand() < 0.2)'``.
+* Small change: allow ``S.num_synapses = 'rand() < 0.2'`` as well.
 
 State variable access
 ---------------------
