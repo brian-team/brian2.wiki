@@ -23,7 +23,60 @@ The big question is about the semantics of array variable access, i.e. statement
 
 Since the shape of the returned array (or the "virtual shape" that is used for setting values) is always flat, it can be useful to get information about which position in this array corresponds to which indices. E.g. when doing ``S.w[:2, :2] = [1, 1, 2, 2]``, does this set all the weights for the first *pre-synaptic* cell to 1? Or instead all weights targetting the first *post-synaptic* neuron? The suggested solution is to have "virtual" index variables that can be accessed using the same syntax: In the above example ``S.i[:2, :2]`` might return ``[0, 0, 1, 1]`` while ``S.j[:2, :2]`` returns ``[0, 1, 0, 1]``. The same mechanism would be used for evaluating string assignments, i.e. ``S.var[I, J, K] = 'func(i, j, k)'``  is equivalent to ``S.var[I, J, K] = func(S.i[I, J, K]. S.j[I, J, K], S.k[I, J, K])``.
 
-TODO: List the various different semantics with examples showing the differences
+The following table lists examples where the options differ (note that all revolves around expressions that in some way or the other include missing synapses):
+
+("IndexError" means the expression raises an error, a number denotes the number of synapses that are returned/set by this expression)
+
+**TODO:** Add examples showing numpy's fancy indexing at work
+
+This assumes that ``S1`` is a 2x2 connection matrix connected according to ``i != j``.
+
+======================== ========== =========== ======== ========== ===============
+Expression               Option 1   Option 2    Option 3 Option 4   Brian 1
+======================== ========== =========== ======== ========== ===============
+``S1.w[0, 0]``           IndexError 0           0        IndexError 0
+``S1.w[:, :, 0]``        2          2           2        2          not implemented  
+``S1.w[:, :, 1]``        IndexError IndexError  0        IndexError not implemented
+``S1.w[:, :, 1:]``       IndexError 0           0        0          not implemented 
+``S1.w[:, :, [0, 1]]``   2          IndexError  2        IndexError not implemented
+``S1.w[0, 0, :]``        IndexError 0           0        IndexError 0
+======================== ========== =========== ======== ========== ===============
+
+Now ``S2`` is a 2x2 connection matrix connected according to ``1 + (i != j)``, i.e. there is one synapse for all connections and two synapses for the ``i != j`` cases.
+
+========================= =========== =========== ========== ========== ===============
+Expression                Option 1    Option 2    Option 3   Option 4   Brian 1
+========================= =========== =========== ========== ========== ===============
+``S2.w[:, :, 1]``         2           IndexError  2          2          not implemented
+``S2.w[:, :, 1:]``        2           2           2          2          not implemented
+``S2.w[:, :, [0, 1]]``    6           IndexError  6          6          not implemented
+``S2.w[:, :, [0, 1, 2]]`` 6           IndexError  6          IndexError not implemented
+``S2.w[0, 0, 1:]``        IndexError  0           0          IndexError 0
+``S2.w[0, 0, [0, 1]]``    1           IndexError  IndexError IndexError IndexError
+========================= =========== =========== ========== ========== ===============
+
+Formal description of the options
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+``S.var[I, J, K]`` (where the indices are integers, slices or arrays) is interpreted as:
+
+**Option 1**: 
+Get all synapses (i, j, k), where i in I (or i==I for integer) and j in J and k in K. Only raise an IndexError if this results in an empty list. [Ignores numpy fancy indexing syntax for array-based access]
+
+**Option 2**:
+Pseudo code:
+
+.. code:: Python
+
+    for synapses in S.var[I, J]:
+        yield synapses[K]
+
+Raising ``IndexError`` if ``S.var[I, J]`` raises an ``IndexError`` or when ``synapses[K]`` raises an ``IndexError`` for standard numpy interpretation. If no synapse for ``i, j`` exist, ``synapses`` is an empty list.
+
+**Option 3**:
+An existing synapse (i, j, k) matches if either (a) there are no arrays, and i=I or i in slice I; j=J or j in slice J; k=K or k in slice K; (b) there are arrays, and there is an index l say so that i=I, i in slice I, or i=I[l]; j=J, j in slice J, or j=J[l]; k=K, k in slice k, or k=K[l]. If none of I, J or K is a slice then we expect a result of length 1 (if they are all ints) or the length of the array if at least one of them is an array. If the length of the result doesn't match that, then we raise an ``IndexError``.
+
+**Option 4**:
+Same as above but also raise an ``IndexError`` if one of I, J, K is not a slice and one of its indices has not been used. E.g. the given synaptic index is ``[0, 1]`` but no connection has a second synapse. 
 
 Delay variable access
 ---------------------
