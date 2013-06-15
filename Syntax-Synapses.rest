@@ -32,9 +32,11 @@ The following table lists examples where the options differ (note that all revol
 
 This assumes that ``S1`` is a 2x2 connection matrix connected according to ``i != j``.
 
-**Question:** The numbers are the numbers of synapses returned if you are attempting to set values? I think the semantics for get and set might be different. For example ``S1.w[0,0]`` should maybe return 0 (debatable?), but ``S1.w[0,0]=1`` should raise an ``IndexError``.
+**[Dan]** The numbers are the numbers of synapses returned if you are attempting to set values? I think the semantics for get and set might be different. For example ``S1.w[0,0]`` should maybe return 0 (debatable?), but ``S1.w[0,0]=1`` should raise an ``IndexError``.
 
-**Note:** In the table below, for ``S1.w[0,0]`` option 3 will raise an ``IndexError`` if ``k=0`` by default, but give 0 synapses if ``k=:`` by default. I'm not sure which is the best behaviour globally. I'm thinking that maybe the default behaviour if ``k`` is ignored is to assume ``k=0`` because 95% of the time users will only use one synapse.
+**[Marcel]** I meant the numbers both for setting and getting, I wouldn't make any difference between the two cases for consistency. Numpy doesn't make a difference either (actually, given that numpy returns views, ``ar[I, J, K] = X` is equivalent to ``v = ar[I, J, K]; v[:] = X`` -- but I don't see much need for having something like "synaptic state variable views" in Brian)
+
+**Note (Dan):** In the table below, for ``S1.w[0,0]`` option 3 will raise an ``IndexError`` if ``k=0`` by default, but give 0 synapses if ``k=:`` by default. I'm not sure which is the best behaviour globally. I'm thinking that maybe the default behaviour if ``k`` is ignored is to assume ``k=0`` because 95% of the time users will only use one synapse. **[Marcel]** I assumed the ``k=:`` default, again for consistency with numpy (for a 3-d matrix, ``ar[I, J] == ar[I, J, :]``. I agree that most of the time users will use only one synapse, but in this cases the both variants do not make much of a difference, anyway, except for some ``IndexError`` vs. "do nothing/empty array" situations.
 
 ======================== ========== =========== ======== ========== =============== ===========
 Expression               Option 1   Option 2    Option 3 Option 4   Brian 1         Dan's ideal
@@ -81,7 +83,7 @@ Raising ``IndexError`` if ``S.var[I, J]`` raises an ``IndexError`` or when ``syn
 An existing synapse (i, j, k) matches if either (a) there are no arrays, and i=I or i in slice I; j=J or j in slice J; k=K or k in slice K; (b) there are arrays, and there is an index l say so that i=I, i in slice I, or i=I[l]; j=J, j in slice J, or j=J[l]; k=K, k in slice k, or k=K[l]. If none of I, J or K is a slice then we expect a result of length 1 (if they are all ints) or the length of the array if at least one of them is an array. If the length of the result doesn't match that, then we raise an ``IndexError``. This is Dan's favourite option: the reasoning being that there is a nice clearly explainable distinction between the two behaviours, if there is a slice then ``IndexError`` cannot be raised and you interpret the slice as a 'match anything' condition, whereas if there is no slice it should be interpreted as a more explicit 'I expect the following synapses to exist ...' and if they don't you should raise an error.
 
 **Option 4**:
-Same as above but also raise an ``IndexError`` if one of I, J, K is not a slice and one of its indices has not been used. E.g. the given synaptic index is ``[0, 1]`` but no connection has a second synapse. 
+Same as above but also raise an ``IndexError`` if one of I, J, K is not a slice and one of its indices has not been used. E.g. the given synaptic index is ``[0, 1]`` but no connection has a second synapse. This is Marcel's favourite option: it is the closest to numpy in making a distinction between slices (which, if not matching, lead to empty arrays) and integers/arrays (which lead to index errors if they don't match). This is exemplified above by ``S1.w[:, :, 1]`` raising an ``IndexError`` but ``S1.w[:, :, 1:]`` returning an empty array. This is consistent with numpy's default behaviour if ``S.w`` is a simple 3-dimensional array with size 1 for the last dimension.
 
 More string notation
 ~~~~~~~~~~~~~~~~~~~~
