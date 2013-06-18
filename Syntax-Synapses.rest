@@ -98,10 +98,47 @@ More string notation
 
 Another nice feature would be to be able to write e.g. ``S.w['i>j'] = 1; S.w['i<j'] = -1``, or even ``S.w['i>j']='rand()'; S.w['i<j']='-rand()'``. I think this notation would actually be better than all of the options above in most cases.
 
+Multiple pathways
+-----------------
+
+Since the execution of pre/post codes is now done in separate "code objects", adding multiple pathways simply means adding another one of these objects. I'd propose to have ``add_pre`` and ``add_post`` methods allowing to add a new pathway, either giving a name or otherwise a name is automatically chosen (e.g. ``pre_1``).
+
+Syntax in Brian 1:
+
+.. code:: Python
+
+    S = Synapses(input, neurons,
+                 model='''w:1
+                          dApre/dt=-Apre/taupre : 1 #(event-driven)
+                          dApost/dt=-Apost/taupost : 1 #(event-driven)''',
+                 pre=('ge+=w',  # Two pre codes here
+                      '''w=clip(w+Apost,0,inf)
+                         Apre+=dApre'''),
+                 post='''Apost+=dApost
+                         w=clip(w+Apre,0,inf)''')
+    S.delay[1][0,0]=3*ms # delayed trace
+
+
+Proposed syntax:
+
+.. code:: Python
+
+    S = Synapses(input, neurons,
+                 model='''w:1
+                          dA_pre/dt=-A_pre/tau_pre : 1 #(event-driven)
+                          dA_post/dt=-A_post/tau_post : 1 #(event-driven)''',
+                 pre='ge+=w',
+                 post='''A_post+=dA_post
+                         w=clip(w+A_pre, 0, inf)''')
+    S.add_pre('''w = clip(w+A_post, 0, inf)
+                 A_pre += dA_pre''', name='pre_delayed')
+    S.pre_delayed.delay[0,0]=3*ms # delayed trace
+
+
 Delay variable access
 ---------------------
 
-In the new Synapses class, the delay array and the `SpikeQueue` are contained in the objects that execute the pre respectively post codes. This also allows for a simple implementation of multiple pre (or postsynaptic) pathways by adding another of these objects. Since the delays are saved in these objects, the notation closest to the implementation would be to set ``S.pre.delay[...] = ...`` instead of ``S.delay_pre[...] = ...`` and same for post.
+In the new Synapses class, the delay array and the `SpikeQueue` are contained in the objects that execute the pre respectively post codes (also see above). Since the delays are saved in these objects, the notation closest to the implementation would be to set ``S.pre.delay[...] = ...`` instead of ``S.delay_pre[...] = ...`` and same for post.
 
 Questions:
 
