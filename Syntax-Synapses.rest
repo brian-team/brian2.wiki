@@ -20,7 +20,14 @@ First question concerning reference vs. value semantics:
 * Should ``v=G.v; v[:]=0`` change the state variable values? This is equivalent to ``G.v[:] = 0``.
 * Should ``G.v += 1`` work?
 
-The big question is about the semantics of array variable access, i.e. statements of the form ``G.v[i, j, k]``. We want a clearly specified, intuitive and useful syntax that is easy to explain and works for all combinations of integers, numpy arrays and slices. Brian 1 evades these questions by only allowing to combine the three-index syntax with integer values for ``i`` and ``j``.
+The big question is about the semantics of array variable access, i.e. statements of the form ``G.v[i, j, k]``. Brian 1 only handles three-index syntax with integer values for ``i`` and ``j``. We want a full support for all kind of indices, using a system that ideally fulfills all of the following:
+
+1. It's difficult to write code that silently performs wrongly (i.e. raise errors if there is any doubt).
+2. Everything the user wants to do should be possible.
+3. The syntax should be easy to explain.
+4. The syntax should match numpy to the extent that this is possible.
+5. We should optimise for the case of a single synapse.
+6. Errors should be predictable and not depend on parameters, i.e. if I run it on a small example and it doesn't raise any errors, it ought to run on a big example. I think this is important because it raises frustration levels with the software if you have to debug code on a huge simulation that might take days to complete rather than on mini examples.
 
 Since the shape of the returned array (or the "virtual shape" that is used for setting values) is always flat, it can be useful to get information about which position in this array corresponds to which indices. E.g. when doing ``S.w[:2, :2] = [1, 1, 2, 2]``, does this set all the weights for the first *pre-synaptic* cell to 1? Or instead all weights targetting the first *post-synaptic* neuron? The suggested solution is to have "virtual" index variables that can be accessed using the same syntax: In the above example ``S.i[:2, :2]`` might return ``[0, 0, 1, 1]`` while ``S.j[:2, :2]`` returns ``[0, 1, 0, 1]``. The same mechanism would be used for evaluating string assignments, i.e. ``S.var[I, J, K] = 'func(i, j, k)'``  is equivalent to ``S.var[I, J, K] = func(S.i[I, J, K]. S.j[I, J, K], S.k[I, J, K])``.
 
