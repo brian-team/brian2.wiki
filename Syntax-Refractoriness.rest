@@ -17,7 +17,7 @@ Equations can contain ``(active)`` to signal an equation that shouldn't be integ
 Questions
 ---------
 * Should we use ``refractory_until`` or rather something like ``lastspike`` (for more consistency with the ``lastupdate`` variable in ``Synapses``? Disadvantage: We'd have to set the initial value to something like ``-inf`` in the beginning.
-* Is ``(active)`` clear. Proposed alternatives: ``when-active``, ``only-active``, ``active-only``, ``on-active``, ``unless-refractory``, ...
+* Is ``(active)`` clear enough? Proposed alternatives: ``when-active``, ``only-active``, ``active-only``, ``on-active``, ``unless-refractory``, ...
 * Having two state variables ``refractory_until`` and ``refractory`` is redundant when the refractoriness is the same across neurons. Instead we can have only one state variable ``refractory_until`` by default (see below).
 
 Two-state-variable system
