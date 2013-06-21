@@ -20,4 +20,4 @@ Using ``return`` introduces a programming language statement into an otherwise m
 
     x_new = x + dt*f(x +  k/2, t + dt/2)
 
-The last option would also have the advantage to be useful for a future implementation of implicit state updaters. A backward Euler integrator could be formulated as ``x_new = x + dt*f(x_new, t+dt)``. My (Marcel) preference is number 3, it is reasonable class to a mathematical formulation of the algorithm and explicit (in contrast to number 1).
+The last option would also have the advantage to be useful for a future implementation of implicit state updaters. A backward Euler integrator could be formulated as ``x_new = x + dt*f(x_new, t+dt)``. My (Marcel) preference is number 3, it is reasonable close to a mathematical formulation of the algorithm and explicit (in contrast to number 1).
