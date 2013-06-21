@@ -87,6 +87,7 @@ Reset code (in all cases)::
 Reset code (in all cases)::
 
     v = 0
+    refractory_until = t + 2*ms
 
 **One refractory period per cell**
 
