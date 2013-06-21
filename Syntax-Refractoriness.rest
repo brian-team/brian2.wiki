@@ -27,7 +27,7 @@ We can automatically generate ``refractory_until = t + refractory`` statements. 
 
 1. Access it as if it were a state variable, even though it isn't. This variable could be set to a string expression. Con: This might lead to confusion and the interpretation of the string would differ from other state variables. Therefore I (Marcel) would vote against this solution.
 2. Set it as a keyword in the ``NeuronGroup`` constructor. Pro: Explicit, similar to Brian 1. Con: Additional keyword, similarity to Brian 1 could also lead to confusion (specifying it alone does not enable any refractoriness). 
-3. Automatically replace statements of the form ``refractory == X`` by ``refractoriness_until = t + X`` in the reset code. Pro: All the refractoriness is handled in the reset code, Con: Needs special handling (error messages) for reset statements that use `refractory` in other ways (e.g. ``refractory += ...``).
+3. Automatically replace statements of the form ``refractory = X`` by ``refractoriness_until = t + X`` in the reset code. Pro: All the refractoriness is handled in the reset code, Con: Needs special handling (error messages) for reset statements that use `refractory` in other ways (e.g. ``refractory += ...``).
 
 For option 1 and 2 we'd also have to specify at which point (i.e. beginning or end) of the reset code the statement is added, this is made explicit in option 3.
 
