@@ -149,3 +149,5 @@ Other questions
 ---------------
 
 *Lumped variables*: Currently, the syntax is ``G.var = S.var``. This is not very explicit and is also not easy to extend (e.g. for non-linear summation). It also has implications for the reference/value semantics (see `State variable access`_). Suggestion: Replace it with an explicit syntax, e.g. ``G.var = synaptic_sum(S, 'var')``.
+
+*State variables in NeuronGroup vs. Synapses*: There is some inconsistency between the access to state variables in NeuronGroup and Synapses. Writing ``G.var`` in a ``NeuronGroup`` returns a numpy array, whereas doing ``S.var`` in ``Synapses`` returns a special object (this is what allows the old lumped variable syntax in the first place).  We could consider returning a special object from ``NeuronGroup`` as well. Pro: The object would carry additional information, e.g. we could allow ``StateMonitor(G.var)`` instead of ``StateMonitor(G, 'var')``. Con: Might be confusing if one has to convert it to an array to do array operations, e.g. ``G.var.mean()`` wouldn't work (but ``G.var[:].mean()`` would).
