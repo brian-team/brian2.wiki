@@ -4,6 +4,10 @@ Discussion
 ----------
 * `Syntax questions <https://github.com/brian-team/brian2/wiki/Syntax-Questions>`_
 
+Benchmarks
+----------
+* `Synapse creation <https://github.com/brian-team/brian2/wiki/Synapse-Creation>`_
+
 Design docs
 -----------
 * `Device object and standalone framework <https://github.com/brian-team/brian2/wiki/Device-object-and-standalone-design>`_
