@@ -2,4 +2,4 @@ A comparison of the time needed for synapse creation in Brian 1 vs. Brian 2, for
 
 In Brian 1: ``S[:, :] = condition``, in Brian 2: ``S.connect(condition)``.
 
-The first run is discarded (to exclude the compilation time for C++ code), the plots how the median of 5 runs.
+The first run is discarded (to exclude the compilation time for C++ code), the reported values are the median of 5 runs.
