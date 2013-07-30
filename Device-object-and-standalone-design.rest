@@ -1,58 +1,21 @@
 Brian 2 will run in two modes, which we are calling **runtime** and **standalone**. Runtime mode is the way Brian 1.x worked: the simulation is managed entirely by Python and runs as the Python script runs. It can use other languages than Python by calling out to compiled code in C++ for example, but each time step is initiated by Python and all memory is allocated by Python. In Brian 2, the runtime mode will still be present but there is the additional standalone mode. In this mode, running the Brian script will cause code for an independent project to be generated. That is, code in for example C++ which can be run without Brian. There are several benefits to this: (1) it can be much faster because there is no Python overhead, (2) it can generate code to run on platforms that Python cannot, for example on specialised computing devices such as GPUs.
 
-In order to enable this, Brian 2 will be essentially split into two parts, a **semantic engine** and a **computational engine** (we might change the names). The semantic engine will essentially handle the "user interface". It will do things like taking equation strings and producing numerical integration code, etc. The computational engine will handle things like allocating memory and actually compiling and running code. In the case of the runtime mode, the computational engine will run the code immediately, and in the case of standalone mode it will generate code which can be compiled and run separately.
+In order to enable this, we take the following approach:
 
-The separation will be implemented by an API connecting the semantic engine to the computational engine. User-visible Brian objects such as `NeuronGroup` and `Synapses` will all be part of the semantic engine, and the code will be the same regardless of whether it is running in runtime or standalone mode. There will be an object `Device` that encapsulates the computational engine, and classes such as `NeuronGroup` will do computational work through this object. There will be a `RuntimeDevice` and `StandaloneDevice` derived from `Device`. Different languages/target platforms will derive from `StandaloneDevice`, e.g. `CPPStandaloneDevice`, `AndroidStandaloneDevice`, `GPUStandaloneDevice`. The `Device` object will have an API with the following features (more may be added in the course of development):
+* Runtime and standalone mode are represented as **devices**.
+* A device consists of a package to import and a ``Device`` object. For example, ``from brian2 import *`` imports the runtime device, whereas ``from brian2.devices.cpp_standalone import *`` imports the C++ standalone device.
+* As much as possible, the main Brian classes do no computational work but rather let the ``Device`` object handle it. This minimises the number of objects that need to be implemented to create a new device. The core Brian objects then will handle things like analysing the model, choosing the appropriate numerical integration routines, etc., but actual work will be carried out by ``CodeObject``.
 
-- **Allocation of memory**. Arrays that are statically/dynamically sized and 1D/2D. The `Device` object will return an array object that has a suitable API. 
-- **Accessing and modifying arrays**. If the user code accesses an array via, e.g. `NeuronGroup`, then the array will not be directly modified by `NeuronGroup` but rather the modification suggested by the user will be sent to the array object returned by `Device`. In practice, this will not always be flexible enough so in runtime mode the user will be able to access the array directly, but this will raise errors in standalone mode so we will encourage users not to do so.
-- **Code objects**. The majority of computations will be carried out by `CodeObject` objects. These objects are essentially a block of code operating on a namespace (dictionary of name/value pairs).
+There are several ways to implement a device:
 
-In standalone mode, a considerable quantity of code needs to be generated. For the C++ and Android standalone modes, we will organise this into two chunks. One will be called `brianlib`, and will consist of a library of code in the target language. The other will be a set of template files in the Jinja2 format that will be translated by the `Device` object. Every Brian 2 object has a unique name, and these unique names will be used as variable names in the target code.
+* You can entirely re-implement the Brian API in the device, and then this code can do anything it wants to. There will be a test suite to check if the device is consistent with the Brian API.
+* On the other end of the spectrum, you can implement only a few core objects: array and dynamic array allocation; namespaces; ``CodeObject``; templates for the main classes.
+* Or, you can go somewhere between the two. For example, for GPU code it may be necessary to limit the full range of what Brian's ``Synapses`` model allows for. In this case, you might overwrite some objects (e.g. ``Synapses``) but not others (e.g. ``NeuronGroup``).
+* In all cases, the Brian codegen packages will be available to make it easy to generate code.
 
-Translation of code into the syntax of different languages will be handled by the `brian2.codegen` package, namely the `Language` object.
+Plan for C++ standalone mode
+----------------------------
 
-Unfinished notes
-================
+Code will be organised into two chunks. One will be called ``brianlib``, and will consist of a static C++ library. The other will be a set of template files in the Jinja2 format. Each ``CodeObject`` has a name and will be implemented in a file named, e.g. ``codeobj_name.cpp`` and ``codeobj_name.h``. Similarly for memory allocation. The ``Network`` object will be overwritten to generate code, although it will be derived from the core Brian ``Network`` so probably the only method to be overwritten will be ``Network.run``.
 
-Specifications for API
-----------------------
-
-These notes are supposed to help us decide what the API should be for the ``Device`` object. Below is a list of things that should be handled by the ``Device`` object, and how they fit into the big picture of a Brian simulation.
-
-``NeuronGroup`` requires the following things:
-
-* Allocation of arrays in memory for state variables.
-* Executing ``CodeObject`` in namespace of array variables.
-* Modifying the above namespace. Is the namespace attached to the ``NeuronGroup`` or the ``CodeObject``? How should this be handled in ``Device`` in both runtime and standalone modes?
-* Running threshold code which returns a variable length array ``spikes``. How should returning a variable length array be handled in both runtime and standalone modes?
-* Running reset code which uses the ``spikes`` array.
-* Access to state variables. Calls forwarded to the array objects which are part of ``Device`` so can handle it however they want?
-* Setting state variables via strings. This will probably be done by a one-use ``CodeObject`` and so doesn't present any additional difficulties.
-
-``Synapses`` requires:
-
-* Allocation of dynamic arrays.
-* Executing ``CodeObject`` in various namespaces.
-* Creation of synapses including resizing arrays. How do we handle this in a way that works for both runtime and standalone code? Since creation of synapses is part of ``Device`` then we do not need to expose this part of the array to the interface between the semantic and computational engines I think?
-* Setting weights and variables via strings. Similarly to ``NeuronGroup``.
-
-``Monitor`` requires:
-
-* Allocation, resizing and modifying dynamic arrays.
-* Receiving ``spikes`` and other arrays in its namespace.
-* Accessing recorded values.
-* Saving recorded values to disk. Should be done by ``Device``? Could, for example, have an array save mechanism in ``Device`` and then just save the underlying arrays?
-
-So based on the above, the main things are:
-
-* An array object returned by ``Device``, including dynamic arrays. Should all arrays have a unique name? (i.e. be ``Nameable``)
-* A mechanism for creating ``CodeObject``.
-* A way to handle modification of namespaces, especially when one namespace is shared between several ``CodeObject`` - perhaps a namespace object needs to be part of ``Device``?
-* Something specific for synapse creation or can it be done entirely in ``CodeObject``? At the moment, there is no mechanism in 'abstract code' to handle array resizing, but perhaps this should be added and then ``Monitor`` and ``Synapses`` can both use it?
-* A mechanism for saving and loading arrays to disk.
-
-The most important things that are missing or unclear are:
-
-* Namespaces in ``Device``.
-* Creation of synapses and monitoring values (in a ``CodeObject``?)
+At first, the generated code will not be very human readable because code objects won't be structured into ``NeuronGroup``, etc. However, as we go on we can improve the structure of the generated code without changing the functionality. The key thing is to get the core objects running first.
