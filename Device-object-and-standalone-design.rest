@@ -9,7 +9,7 @@ In order to enable this, we take the following approach:
 There are several ways to implement a device:
 
 * You can entirely re-implement the Brian API in the device, and then this code can do anything it wants to. There will be a test suite to check if the device is consistent with the Brian API.
-* On the other end of the spectrum, you can implement only a few core objects: array and dynamic array allocation; namespaces; ``CodeObject``; templates for the main classes.
+* On the other end of the spectrum, you can implement only a few core objects: array and dynamic array allocation; ``CodeObject``; templates for the main classes.
 * Or, you can go somewhere between the two. For example, for GPU code it may be necessary to limit the full range of what Brian's ``Synapses`` model allows for. In this case, you might overwrite some objects (e.g. ``Synapses``) but not others (e.g. ``NeuronGroup``).
 * In all cases, the Brian codegen packages will be available to make it easy to generate code.
 
