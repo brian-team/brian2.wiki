@@ -52,6 +52,12 @@ What about unifying the variables and namespace a bit? We would make it so that 
 * Constant array of bool/int/scalar. Constant means the reference never changes, i.e. it always points to the same segment in memory.
 * Varying array of bool/int/scalar. Can point to a different segment of memory at different times. We don't have this at the moment, but perhaps its useful?
 * Function.
+
+We might also want to think about:
+
+* Internal variables. These are variables that a particular template needs (e.g. ``i, j, k``) but are defined in that template.
+* Created variables, e.g. ``_cond``.
+* Returned variables, e.g. ``spikes`` (instead of using ``spikespace``).
 * Stochastic variable? Not sure.
 
 Variables would be used to connect the various names that will be used in different types of CodeObject. 
