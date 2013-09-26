@@ -11,3 +11,4 @@ Benchmarks
 Design docs
 -----------
 * `Device object and standalone framework <https://github.com/brian-team/brian2/wiki/Device-object-and-standalone-design>`_
+* `Code generation refactoring <https://github.com/brian-team/brian2/wiki/Code-generation-refactoring>`_
