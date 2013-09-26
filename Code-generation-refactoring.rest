@@ -24,7 +24,7 @@ In no particular order (please edit and add to this list).
 * Variables: which aspects are part of their runtime and which aspects are part of the codegen design should be made clearer. Maybe it would be enough to have a base Variable object that is all that is necessary for codegen, and any derived classes would implement runtime behaviour only.
 * Data types: choice of supported data types and better support. Maybe bool, int, scalar?
 * Namespaces: I have a recollection that there is some confusion here, some things should and some shouldn't be in these. We should be clear about what types of things go in namespaces and how that relates to standalone.
-* Multiple runs without recompiling. It would be nice if we run, say, ``G.V=x`` several times with different values of x that it doesn't require a recompile. It would also be nice if this extended to standalone mode. For the first pass, we'll probably not be doing anything with loops in standalone mode, but it's good to keep this in mind. It will also help make the generated standalone code more user modifiable.
+* Multiple runs without recompiling. It would be nice if we run, say, ``G.V='x'`` several times with different values of x that it doesn't require a recompile. It would also be nice if this extended to standalone mode. For the first pass, we'll probably not be doing anything with loops in standalone mode, but it's good to keep this in mind. It will also help make the generated standalone code more user modifiable.
 
 Package structure
 -----------------
@@ -56,8 +56,8 @@ What about unifying the variables and namespace a bit? We would make it so that 
 
 Variables would be used to connect the various names that will be used in different types of CodeObject. 
 
-Obvious example: the variable with the name 'V' for one group might be 'V_post' for synapses. It would connect to a globally named array ``_array_neurongroup_V`` for all languages with the implementation we have at the moment, but maybe we don't have to force this to be the case?
+Obvious example: the variable with the name ``V`` for one group might be ``V_post`` for synapses. It would connect to a globally named array ``_array_neurongroup_V`` for all languages with the implementation we have at the moment, but maybe we don't have to force this to be the case?
 
-More complex example: the variable with the name 'w' for a dynamic array would have a more complicated behaviour. For runtime mode, it is connected with the names ``_dynamic_array_synapses_w`` (a ``DynamicArray1D`` object) and also ``_array_synapses_w`` (a pointer to the currently allocated non-dynamic array). For standalone mode, it could be the same or it could always just use ``_dynamic_array_synapses_w`` because the underlying implementation in C++ for example as ``std::vector<double>`` is perfectly efficient for all use cases.
+More complex example: the variable with the name ``w`` for a dynamic array would have a more complicated behaviour. For runtime mode, it is connected with the names ``_dynamic_array_synapses_w`` (a ``DynamicArray1D`` object) and also ``_array_synapses_w`` (a pointer to the currently allocated non-dynamic array). For standalone mode, it could be the same or it could always just use ``_dynamic_array_synapses_w`` because the underlying implementation in C++ for example as ``std::vector<double>`` is perfectly efficient for all use cases.
 
 Clock t would be a varying single scalar.
