@@ -1,12 +1,63 @@
 See issue `#131 <https://github.com/brian-team/brian2/issues/131>`_.
 
-What does code generation need to do? What should the API be? What should the structure of the code be?
+Questions
+---------
 
-Aspects to consider in no particular (please edit and add to this list):
+* What does code generation need to do?
+* What should the API be?
+* What should the structure of the code be?
+
+Aspects to consider
+-------------------
+
+In no particular order (please edit and add to this list).
 
 * Variables: could maybe be simplified even further if we're refactoring the rest of codegen?
 * Runtime/standalone mode: at the moment a lot of the code is specific to runtime and we have to hack standalone
 * Templates: happy with Jinja. Could modify the way arguments are passed to the templates to make it more fundamental to how codegen works and more flexible. There should be a way to add templates as well as using a directory of templates. Would it make sense to have templates in subdirectories as well rather than using macros? e.g. instead of a cpp_file and h_file macro in the threshold.cpp template, have a threshold/cpp and threshold/h file? Not clear that this would be an improvement actually.
-* Multiple code blocks: currently implemented in devices2 branch but I'm not very happy with the design.
-* i, j, k variables: at the moment these are handled via arrays, but it should be done by the templates for efficiency and standalone.
+* Multiple code blocks: currently implemented in devices2 branch but I'm not very happy with the design. Also, some thing I'm not sure if they're implemented correctly, e.g. the behaviour of known/unknown variables is a bit unclearly defined for multiple code blocks.
+* i, j, k variables: at the moment these are handled via arrays, but it should be done by the templates for efficiency and standalone. Can the ItemMapping stuff be handled better to work with codegen (for synapses and groups)?
 * Creating a CodeObject is currently rather complicated, going through several different functions which are hard to keep track of.
+* Snippet generation and array creation/loading should be separate in CPPLanguage. This makes it easier for Thomas to implement GeNN support.
+* Runtime code objects should be moved to devices.runtime?
+* Functions: I'm not sure if/what needs to be done here?
+* Variables: which aspects are part of their runtime and which aspects are part of the codegen design should be made clearer. Maybe it would be enough to have a base Variable object that is all that is necessary for codegen, and any derived classes would implement runtime behaviour only.
+* Data types: choice of supported data types and better support. Maybe bool, int, scalar?
+* Namespaces: I have a recollection that there is some confusion here, some things should and some shouldn't be in these. We should be clear about what types of things go in namespaces and how that relates to standalone.
+* Multiple runs without recompiling. It would be nice if we run, say, ``G.V=x`` several times with different values of x that it doesn't require a recompile. It would also be nice if this extended to standalone mode. For the first pass, we'll probably not be doing anything with loops in standalone mode, but it's good to keep this in mind. It will also help make the generated standalone code more user modifiable.
+
+Package structure
+-----------------
+
+```
+codegen
+    languages (option: make languages a top level directory?)
+        move renderers to specific packages here
+devices
+    runtime
+        numpy_rt
+        weave_rt
+    cpp_standalone
+    latex_description
+parsing
+```
+
+Variables
+---------
+
+What about unifying the variables and namespace a bit? We would make it so that every name that was visible to code generation was also a Variable. What types would there have to be?
+
+* Constant single bool/int/scalar: could be hard coded into the generated code.
+* Varying single bool/int/scalar. There would need to be some way of defining what causes it to vary, when, and how the value should be retrieved.
+* Constant array of bool/int/scalar. Constant means the reference never changes, i.e. it always points to the same segment in memory.
+* Varying array of bool/int/scalar. Can point to a different segment of memory at different times. We don't have this at the moment, but perhaps its useful?
+* Function.
+* Stochastic variable? Not sure.
+
+Variables would be used to connect the various names that will be used in different types of CodeObject. 
+
+Obvious example: the variable with the name 'V' for one group might be 'V_post' for synapses. It would connect to a globally named array ``_array_neurongroup_V`` for all languages with the implementation we have at the moment, but maybe we don't have to force this to be the case?
+
+More complex example: the variable with the name 'w' for a dynamic array would have a more complicated behaviour. For runtime mode, it is connected with the names ``_dynamic_array_synapses_w`` (a ``DynamicArray1D`` object) and also ``_array_synapses_w`` (a pointer to the currently allocated non-dynamic array). For standalone mode, it could be the same or it could always just use ``_dynamic_array_synapses_w`` because the underlying implementation in C++ for example as ``std::vector<double>`` is perfectly efficient for all use cases.
+
+Clock t would be a varying single scalar.
