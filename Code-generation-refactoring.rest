@@ -48,7 +48,7 @@ Variables
 What about unifying the variables and namespace a bit? We would make it so that every name that was visible to code generation was also a Variable. What types would there have to be?
 
 * Constant single bool/int/scalar: could be hard coded into the generated code.
-* Varying single bool/int/scalar. There would need to be some way of defining what causes it to vary, when, and how the value should be retrieved.
+* Varying single bool/int/scalar. There would need to be some way of defining what causes it to vary, when, and how the value should be retrieved. There could also be the distinction between variables that need only to be read, and those that can be written to, and there might be two different behaviours depending on whether it is read/written/both.
 * Constant array of bool/int/scalar. Constant means the reference never changes, i.e. it always points to the same segment in memory.
 * Varying array of bool/int/scalar. Can point to a different segment of memory at different times. We don't have this at the moment, but perhaps its useful?
 * Function.
@@ -61,3 +61,7 @@ Obvious example: the variable with the name ``V`` for one group might be ``V_pos
 More complex example: the variable with the name ``w`` for a dynamic array would have a more complicated behaviour. For runtime mode, it is connected with the names ``_dynamic_array_synapses_w`` (a ``DynamicArray1D`` object) and also ``_array_synapses_w`` (a pointer to the currently allocated non-dynamic array). For standalone mode, it could be the same or it could always just use ``_dynamic_array_synapses_w`` because the underlying implementation in C++ for example as ``std::vector<double>`` is perfectly efficient for all use cases.
 
 Clock t would be a varying single scalar.
+
+With this point of view, the current ``.namespace`` attribute of a ``CodeObject`` would only exist for runtime mode. In runtime mode, each varying type of variable would define a method to get and set the current value, and these methods could do whatever they liked. In standalone mode, it would depend on the device.
+
+Each instance of ``CodeObject`` would have to define which variables it wanted to read, and which it modified. In addition, a ``CodeObject`` can define new values to be returned? We've been phasing that out, but maybe with this refactoring it could be done after all?
