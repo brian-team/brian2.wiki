@@ -1,4 +1,4 @@
-See issue `#131 <https://github.com/brian-team/brian2/issues/131>`.
+See issue `#131 <https://github.com/brian-team/brian2/issues/131>`_.
 
 What does code generation need to do? What should the API be? What should the structure of the code be?
 
