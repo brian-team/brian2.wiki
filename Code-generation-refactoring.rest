@@ -1,14 +1,16 @@
 See issue `#131 <https://github.com/brian-team/brian2/issues/131>`_.
 
+This document is unfinished. Please edit and improve it.
+
 Questions
----------
+=========
 
 * What does code generation need to do?
 * What should the API be?
 * What should the structure of the code be?
 
 Aspects to consider
--------------------
+===================
 
 In no particular order (please edit and add to this list).
 
@@ -25,9 +27,11 @@ In no particular order (please edit and add to this list).
 * Data types: choice of supported data types and better support. Maybe bool, int, scalar?
 * Namespaces: I have a recollection that there is some confusion here, some things should and some shouldn't be in these. We should be clear about what types of things go in namespaces and how that relates to standalone.
 * Multiple runs without recompiling. It would be nice if we run, say, ``G.V='x'`` several times with different values of x that it doesn't require a recompile. It would also be nice if this extended to standalone mode. For the first pass, we'll probably not be doing anything with loops in standalone mode, but it's good to keep this in mind. It will also help make the generated standalone code more user modifiable.
+* More consistent naming (abstract code block, snippet, etc.)
+* The code paths should be transparent to follow if we want people to be able to implement new devices/etc.
 
 Package structure
------------------
+=================
 
 ```
 codegen
@@ -43,7 +47,7 @@ parsing
 ```
 
 Variables
----------
+=========
 
 What about unifying the variables and namespace a bit? We would make it so that every name that was visible to code generation was also a Variable. What types would there have to be?
 
@@ -56,11 +60,16 @@ What about unifying the variables and namespace a bit? We would make it so that 
 We might also want to think about:
 
 * Internal variables. These are variables that a particular template needs (e.g. ``i, j, k``) but are defined in that template.
+* Indices. These could just be particular examples of internal variables.
 * Created variables, e.g. ``_cond``.
 * Returned variables, e.g. ``spikes`` (instead of using ``spikespace``).
 * Stochastic variable? Not sure.
 
-Variables would be used to connect the various names that will be used in different types of CodeObject. 
+Variables would be used to connect the various names that will be used in different types of CodeObject.
+
+Array variables may also need an index (although not in the case of dynamic arrays when we are creating synapses). This shouldn't be part of the ``Variable`` though since we can index in different ways.
+
+Variables should have a data type and a unit for scalars.
 
 Obvious example: the variable with the name ``V`` for one group might be ``V_post`` for synapses. It would connect to a globally named array ``_array_neurongroup_V`` for all languages with the implementation we have at the moment, but maybe we don't have to force this to be the case?
 
@@ -71,3 +80,61 @@ Clock t would be a varying single scalar.
 With this point of view, the current ``.namespace`` attribute of a ``CodeObject`` would only exist for runtime mode. In runtime mode, each varying type of variable would define a method to get and set the current value, and these methods could do whatever they liked. In standalone mode, it would depend on the device.
 
 Each instance of ``CodeObject`` would have to define which variables it wanted to read, and which it modified. In addition, a ``CodeObject`` can define new values to be returned? We've been phasing that out, but maybe with this refactoring it could be done after all?
+
+Templates
+=========
+
+TODO
+
+CodeObject
+==========
+
+TODO
+
+Examples
+========
+
+State update
+------------
+
+* Single abstract code block
+* Read single and array variables
+* Has single ``_idx`` index that is defined for the group.
+* Modifies values of arrays but not their reference.
+
+Creating it should be as simple as calling a function with the code block, the groups set of variables, the group's standard index, the template, i.e. 4 arguments.
+
+Threshold
+---------
+
+As state update, except:
+
+* Creates a single internal variable ``_cond`` of type bool.
+* Optionally creates a return array ``spikes``.
+
+Creating it should need specifying the code block, the template, the group's set of variables, the group's standard index, and optionally a specification of ``_cond`` and ``spikes`` so maybe 4-6 arguments.
+
+Reset
+-----
+
+As state update except:
+
+* ``_idx`` varies over ``spikes``.
+
+StateMonitor and SpikeMonitor
+-----------------------------
+
+* No code block
+* Reads arrays and dynamic arrays.
+
+Group variable set
+------------------
+
+* One or two code blocks (condition and statement).
+* Reads singles and arrays.
+* Indexing is potentially complicated because the index is different for the condition and statement potentially. What to do about this? At the moment we hack it and it works, but maybe it would be nice to have a proper solution?
+
+Synapses
+--------
+
+Several different types to consider. TODO.
