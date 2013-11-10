@@ -15,6 +15,8 @@ We may not want to implement the ability to actually do all of these in the firs
 - Heterosynaptic plasticity: change at one synapse also has effects on synapses formed by the same presynaptic neuron onto other neurons.
 - Modulation of synapses by another input (e.g. GABAB scales down synaptic currents); can be partly done with the current system.
 
+(Romain) Multiple data structures: this is what we had in Brian 1.x and this has major drawbacks, in terms maintainability, readability, etc. I would resist this as much as possible, and rather focus on one nicely designed data structure – remember these will have to be implemented for each target.
+
 Conceptual structure
 --------------------
 
@@ -41,6 +43,8 @@ Dense matrices, all-to-all connectivity (although some weights can be 0). Multip
 Sparse matrices. If you want efficient forward/backward propagation you have to store a list of synaptic indices for each source/target neuron. For forward propagation, you can sort the indices so you only have to store an index range for each source/target neuron.
 
 (Possible) Computed matrices. Nothing stored in memory.
+
+(Romain) We had multiple data structures in Brian 1.x and this has major drawbacks, in terms maintainability, readability, etc. I would resist this as much as possible, and rather focus on one nicely designed data structure – remember these will have to be implemented for each target.
 
 Spike queue data structures
 ---------------------------
