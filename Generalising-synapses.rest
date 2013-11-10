@@ -13,6 +13,7 @@ We may not want to implement the ability to actually do all of these in the firs
 - Various forms of presynaptic plasticity: a change occurring at a synapse has effects on the presynaptic neuron (which can be done with the current system), and them might change the input synapses of that neuron (not currently implemented).
 - Plasticity of axonal delays.
 - Heterosynaptic plasticity: change at one synapse also has effects on synapses formed by the same presynaptic neuron onto other neurons.
+- Modulation of synapses by another input (e.g. GABAB scales down synaptic currents); can be partly done with the current system.
 
 Conceptual structure
 --------------------
