@@ -8,6 +8,12 @@ Here are some thoughts on all the things that we might want to do with a more ge
 
 We may not want to implement the ability to actually do all of these in the first version of Brian 2, but we want to make the framework sufficiently flexible that it can be done in future versions without having to invalidate existing APIs and code.
 
+(Romain) Other things we might want to consider at some point:
+
+- Various forms of presynaptic plasticity: a change occurring at a synapse has effects on the presynaptic neuron (which can be done with the current system), and them might change the input synapses of that neuron (not currently implemented).
+- Plasticity of axonal delays.
+- Heterosynaptic plasticity: change at one synapse also has effects on synapses formed by the same presynaptic neuron onto other neurons.
+
 Conceptual structure
 --------------------
 
