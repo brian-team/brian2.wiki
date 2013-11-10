@@ -55,6 +55,8 @@ For heterogeneous delays, we need to store the activated synaptic indices for ea
 
 (Possible) Computed spike queues: minimal elements stored in memory.
 
+(Romain) Same remarks as above: I would rather favor a single type of structure.
+
 Sequence of operations (current design)
 ---------------------------------------
 
