@@ -24,6 +24,8 @@ Conceptual structure
 - (Optional) New synapses can be added or deleted during a run.
 - (Possible) For delayed propagation, weights can be the value at the time the code is executed (currently supported) or at the time the spike is inserted into the queue (not currently supported but possible with a more advanced SpikeQueue).
 
+(Romain) In general, values should be taken at time when code is executed. A possible exception might be with modulation by presynaptic variables. But the first case seems more generic.
+
 Thought experiments
 -------------------
 
