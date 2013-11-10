@@ -31,6 +31,8 @@ Thought experiments
 
 If synapse s spikes at time t with delay d, and then at time t+d/2 the synapse is deleted, should the spike at time t+d be cancelled or not? All possibilities can be coded for but some are more inconvenient than others.
 
+(Romain) I would say yes.
+
 Matrix data structures
 ----------------------
 
