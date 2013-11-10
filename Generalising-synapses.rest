@@ -44,7 +44,7 @@ Sparse matrices. If you want efficient forward/backward propagation you have to 
 
 (Possible) Computed matrices. Nothing stored in memory.
 
-(Romain) We had multiple data structures in Brian 1.x and this has major drawbacks, in terms maintainability, readability, etc. I would resist this as much as possible, and rather focus on one nicely designed data structure – remember these will have to be implemented for each target.
+(Romain) We had multiple data structures in Brian 1.x and this has major drawbacks, in terms maintainability, readability, etc. I would resist this as much as possible, and rather focus on one nicely designed data structure – remember these will have to be implemented for each target. Computed matrices are a cool feature, but it means no plasticity, so I think it has no future.
 
 Spike queue data structures
 ---------------------------
