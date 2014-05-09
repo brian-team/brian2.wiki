@@ -1,0 +1,39 @@
+Aims
+----
+In Brian 1, using magic networks (i.e. a plain ``run``) in complex situations (repeated simulations in loops, etc.) could lead to unexpected behaviour, e.g. the number of simulated objects steadily increased, slowing down the simulation and filling up memory. In Brian 2 we want to have a system that:
+
+1. Is easy to explain/understand and therefore does not give rise to unexpected behaviour
+2. Supports the most common use cases without the user having to do anything
+3. If the situation is unclear, raise an error instead of guessing
+
+Use cases
+---------
+The following are the main use cases that we want to support, everything else should lead to an error message, telling the user to explicitly create a ``Network`` object.
+
+**Single run**
+    A simple, linear script with a single ``run`` call (most examples)
+
+**Continued run**
+    A ``run``, followed by parameter changes (e.g. switch learning on/off) and another run, no new "Brian objects" (``NeuronGroup``, etc.) created in between the two runs
+
+**Repeated runs**
+   Multiple runs, independent of each other. Typically a loop where for each loop iteration, a new network is created from scratch.
+
+As a special case of the "continued run", we want to allow the creation of *some* "Brian objects" between runs, most notably monitors (e.g. do an initial run without monitors, then add the monitors and continue the simulation). Possibly also things like ``NetworkOperation`` and maybe even ``Synapses``.
+
+Approaches
+----------
+There are (at least) two different approaches to make this work, which will be referred to from now on as "reference based" and "namespace based". Note that the user-visible difference between the two solutions is not that big, the differences mostly concern relatively complex scenarios.
+
+Reference based
+~~~~~~~~~~~~~~~
+The magic network contains all the Brian objects that are still "alive", i.e. all objects that are still referenced somehow (in the simplest case, after a ``G = NeuronGroup(...)``, ``G`` is a reference to the ``NeuronGroup``, keeping it alive).
+
+Namespace based
+~~~~~~~~~~~~~~~
+The magic network contains all the Brian objects that are "visible" at the point where ``run`` is called. This is equivalent to the rule for the "implicit namespace" of external variables. (For ipython users, if the name of a Brian object appears when you type ``%who``, then it will be included in the network if you call ``run``).
+
+Examples
+--------
+
+The following examples show some cases where the two approaches lead to different results.
