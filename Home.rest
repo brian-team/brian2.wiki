@@ -13,4 +13,4 @@ Design docs
 * `Device object and standalone framework <https://github.com/brian-team/brian2/wiki/Device-object-and-standalone-design>`_
 * `Code generation refactoring <https://github.com/brian-team/brian2/wiki/Code-generation-refactoring>`_
 * `Generalising synapses <https://github.com/brian-team/brian2/wiki/Generalising-synapses>`_
-* `Abstract computational aspects <https://github.com/brian-team/brian2/wiki/Abstract-computational-aspects`_
+* `Abstract computational aspects <https://github.com/brian-team/brian2/wiki/Abstract-computational-aspects>`_
