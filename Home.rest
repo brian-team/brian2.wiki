@@ -7,6 +7,7 @@ Discussion
 Benchmarks
 ----------
 * `Synapse creation <https://github.com/brian-team/brian2/wiki/Synapse-Creation>`_
+* `Example runtimes <https://github.com/brian-team/brian2/wiki/Total-runtime-for-examples>`_
 
 Design docs
 -----------
