@@ -1,3 +1,8 @@
+
+The data below is very outdated, we should check this again (and compare to Brian 1) before the final 2.0 release.
+
+---
+
 A rather unsystematic test of the examples, runtime includes everything (i.e. preparation time and the actual run). Results are always the best of three runs.
 
 numpy
