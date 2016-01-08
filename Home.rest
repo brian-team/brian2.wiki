@@ -1,17 +1,9 @@
 This wiki is used for in-progress documentation and discussions. It should use reStructuredText Syntax to make it easier to re-use it for the documentation. Unfortunately, it's apparently not possible to link pages using RST syntax, so we have to use URLs directly.
 
-Discussion
-----------
-* `Syntax questions <https://github.com/brian-team/brian2/wiki/Syntax-Questions>`_
-
 Benchmarks
 ----------
-* `Synapse creation <https://github.com/brian-team/brian2/wiki/Synapse-Creation>`_
 * `Example runtimes <https://github.com/brian-team/brian2/wiki/Total-runtime-for-examples>`_
 
 Design docs
 -----------
-* `Device object and standalone framework <https://github.com/brian-team/brian2/wiki/Device-object-and-standalone-design>`_
-* `Code generation refactoring <https://github.com/brian-team/brian2/wiki/Code-generation-refactoring>`_
-* `Generalising synapses <https://github.com/brian-team/brian2/wiki/Generalising-synapses>`_
 * `Abstract computational aspects <https://github.com/brian-team/brian2/wiki/Abstract-computational-aspects>`_
