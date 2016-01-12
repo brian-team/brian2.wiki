@@ -9,7 +9,7 @@ Proposed solution:
 
 1. Either leave `x`, `y`, `z`, `distance` at the end of the compartment and document it clearly, or move everything to the middle for consistency.
 2. Have global (i.e. one per morphology) `origin_x`, `origin_y`, `origin_z` attributes for each morphology to anchor the morphology at a point.
-3. If we set the diameter of the cylinder to `sqrt(diam_start * diam_end)`, we'll get a cylinder with the equivalent area (and therefore with the equivalent resistance) to the truncated cone.
+3. If we set the diameter of the cylinder to `sqrt(diam_start * diam_end)`, we'll get a cylinder with the equivalent area (and therefore with the equivalent total resistance) to the truncated cone. But this would not give the correct result for the two "half-resistances" which would be equal using this scheme, but different for a truncated cone. So possibly the only solution is to actually have a `diameter_start` and a `diameter_end` attribute for each compartment. This could be stored in a smart way, since the `diameter_end` of one compartment should be identical to the `diameter_start` of the following compartment (is this true for branching points as well?) -- on the other hand, it might be worth wasting this negligible amount of memory for simpler code.
 
 ## Changing the number of compartments in a morphology
 
