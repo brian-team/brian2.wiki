@@ -36,7 +36,7 @@ S.connect(j='i')
 S.connect(j='expr')
 ```
 
-This would simplify one-to-one connectivity and would allow for a more efficient conversion to numpy generated code, but it's a very limited use case so I'd suggest we just keep the general option: ``S.connect(j='i for _ in range(N)')``.
+This would simplify one-to-one connectivity and would allow for a more efficient conversion to numpy generated code, but it's a very limited use case so I'd suggest we just keep the general option: ``S.connect(j='i for i in range(N)')``.
 
 Other options
 -------------
