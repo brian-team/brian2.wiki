@@ -13,8 +13,8 @@ The new generator syntax would look like this:
 
 ```Python
 S.connect(j='i+k for k in range(-3, 4)')
-S.connect(j='k for k in range(0, N) if condition')
-S.connect(j='k for k in random_sample(0, N, p) if condition')
+S.connect(j='k for k in range(0, N)')
+S.connect(j='k for k in random_sample(0, N, p)')
 S.connect(j='k for k in fixed_sample(0, N, num_targets)')
 ```
 
@@ -22,21 +22,56 @@ or in general:
 
 ```Python
 S.connect(j='expr for var in candidates')
-S.connect(j='expr for var in candidates if condition')
 ```
-
-where expr can be any integer expression, var can be any variable name, candidates should be one of ``range``, ``random_sample`` or ``fixed_sample`` and condition can be any boolean expression. ``range`` has the default meaning in Python. Random sample would be like setting ``p=...``, and ``fixed_sample(0, N, k)`` would return a randomly selected set of k integers between 0 and N-1. Note that the names of ``range``, ``random_sample`` and ``fixed_sample`` could be changed: those are just a first suggestion (although probably fine I think).
+where expr can be any integer expression, var can be any variable name, candidates should be one of ``range``, ``random_sample`` or ``fixed_sample``. ``range`` has the default meaning in Python. Random sample would be like setting ``p=...``, and ``fixed_sample(0, N, k)`` would return a randomly selected set of k integers between 0 and N-1. Note that the names of ``range``, ``random_sample`` and ``fixed_sample`` could be changed: those are just a first suggestion (although probably fine I think).
 
 This syntax is easy to convert into different languages (numpy/c++/cython), very flexible, and allows for very efficient synapse construction (since range, random and fixed samples can all be efficiently iterated over). To start with, the candidates would be a fixed list (range, random, fixed), but the nice thing about this syntax is that because it's valid Python it makes it very easy to expand it in the future. It also means that it will be familiar to users, and that they can test out connectivity patterns by just writing it in standard Python code since it is actually a valid Python expression. Parsing it is also extremely easy using the Python ast module (about 20 lines of code).
 
-Another option is to allow:
+As a short-cut for generator expressions that generate only a single value (e.g. for an efficient one-to-one connectivity) we might also want to allow simply:
 
 ```Python
-S.connect(j='i')
+S.connect(j='i')  # one-to-one connectivity
+```
+i.e. in general:
+```Python
 S.connect(j='expr')
 ```
 
-This would simplify one-to-one connectivity and would allow for a more efficient conversion to numpy generated code, but it's a very limited use case so I'd suggest we just keep the general option: ``S.connect(j='i for i in range(N)')``.
+because otherwise you'd have to write the somewhat cumbersome:
+```Python
+S.connect(j='i for _ in range(1)')
+```
+
+**Conditions**
+
+The generator-based syntax becomes even more useful if the candidates are only kept if an additional condition is fulfilled. There are two possible syntaxes for that:
+
+*Syntax 1 -- generator*
+
+Example:
+```Python
+S.connect(j='i+k for k in range(-3, 4) if k != i')
+```
+
+In general:
+```Python
+S.connect(j='expr for var in candidates if condition')
+```
+
+This would follow Python's standard generator syntax. The general approach for the `connect` argument then is: you use either `condition` (with optionally `p` and `n`) or you use `j`.
+
+*Syntax 2 -- condition keyword*
+
+Example:
+```Python
+S.connect(j='i+k for k in range(-3, 4)', condition='i!=j')
+```
+In general:
+```Python
+S.connect(j='expr for var in candidates', condition=..., p=...)
+```
+
+The logic behind this would be that you can combine all keyword arguments in the natural(?) way: you can specify a set of candidates with either a ``condition`` or ``j`` or both and optionally a probability with ``p`` (which is logically equivalent to adding ``and rand()<p`` to the condition but may be implemented more efficiently).
 
 Other options
 -------------
