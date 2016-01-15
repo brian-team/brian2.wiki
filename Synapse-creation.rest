@@ -7,7 +7,7 @@ S.connect(condition='True', p=1, n=1)
 S.connect(i, j)
 ```
 
-The first is interpreted as meaning checking the condition for a potential pair and if this connection is true, create n synapses probability p. The second means create explicit synapses using the arrays `i` and `j`.
+The first is interpreted as meaning checking the condition for a potential pair and if this connection is true, create n synapses probability p. The second means create explicit synapses using the arrays ``i`` and ``j``.
 
 The new generator syntax would look like this:
 
