@@ -29,6 +29,15 @@ where expr can be any integer expression, var can be any variable name, candidat
 
 This syntax is easy to convert into different languages (numpy/c++/cython), very flexible, and allows for very efficient synapse construction (since range, random and fixed samples can all be efficiently iterated over). To start with, the candidates would be a fixed list (range, random, fixed), but the nice thing about this syntax is that because it's valid Python it makes it very easy to expand it in the future. It also means that it will be familiar to users, and that they can test out connectivity patterns by just writing it in standard Python code since it is actually a valid Python expression. Parsing it is also extremely easy using the Python ast module (about 20 lines of code).
 
+Another option is to allow:
+
+```
+S.connect(j='i')
+S.connect(j='expr')
+```
+
+This would simplify one-to-one connectivity and would allow for a more efficient conversion to numpy generated code, but it's a very limited use case so I'd suggest we just keep the general option: ``S.connect(j='i for _ in range(N)')``.
+
 Other options
 -------------
 
