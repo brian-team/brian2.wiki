@@ -32,7 +32,7 @@ This syntax is easy to convert into different languages (numpy/c++/cython), very
 Other options
 -------------
 
-``
+```
 syn.connect(j='i+k', foreach='k in [-3, 3]')
 syn.connect(j='i+k', foreach='k in [-3, 4[')
 syn.connect(j='i+k', foreach='k in {-3, 0, 3}')
