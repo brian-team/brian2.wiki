@@ -2,7 +2,7 @@ See also: `#600 <https://github.com/brian-team/brian2/pull/600>`_, `#65 <https:/
 
 Current best option is to have two ways of creating synapses: a simplified syntax for common cases, and a very flexible but slightly more complicated generator syntax. The simplified syntax is basically what we already have:
 
-```
+```Python
 S.connect(condition='True', p=1, n=1)
 S.connect(i, j)
 ```
@@ -11,7 +11,7 @@ The first is interpreted as meaning checking the condition for a potential pair 
 
 The new generator syntax would look like this:
 
-```
+```Python
 S.connect(j='i+k for k in range(-3, 4)')
 S.connect(j='k for k in range(0, N) if condition')
 S.connect(j='k for k in random_sample(0, N, p) if condition')
@@ -20,7 +20,7 @@ S.connect(j='k for k in fixed_sample(0, N, num_targets)')
 
 or in general:
 
-```
+```Python
 S.connect(j='expr for var in candidates')
 S.connect(j='expr for var in candidates if condition')
 ```
@@ -31,7 +31,7 @@ This syntax is easy to convert into different languages (numpy/c++/cython), very
 
 Another option is to allow:
 
-```
+```Python
 S.connect(j='i')
 S.connect(j='expr')
 ```
@@ -41,7 +41,7 @@ This would simplify one-to-one connectivity and would allow for a more efficient
 Other options
 -------------
 
-```
+```Python
 syn.connect(j='i+k', foreach='k in [-3, 3]')
 syn.connect(j='i+k', foreach='k in [-3, 4[')
 syn.connect(j='i+k', foreach='k in {-3, 0, 3}')
@@ -49,7 +49,7 @@ syn.connect(j='i+k', foreach='k in {-3, 0, 3}')
 
 This is shorter than the generator syntax, but not as flexible (e.g. no way of specifying a fixed number of targets) and the meaning of the various brackets is maybe not obvious to everyone (for example, some people use ``[a,b)`` for a half open interval rather than ``[a,b[``).
 
-```
+```Python
 S.connect(condition='(i-100)%3==0', target_range=('i-100', 'i+100'), p=0.01)
 S.connect(num_random_targets=20)
 S.connect(target='i+(-1)**m', m_range=(0, 2))
@@ -57,7 +57,7 @@ S.connect(target='i+(-1)**m', m_range=(0, 2))
 
 This and variants were mine and Marcel's suggestions but I think in retrospect it's really less good than the generator syntax.
 
-```
+```Python
 S.connect('rand()<p and j>=i-100 and j<=i+100')
 ```
 
