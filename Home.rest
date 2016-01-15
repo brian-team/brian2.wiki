@@ -3,6 +3,7 @@ This wiki is used for in-progress documentation and discussions. It should use r
 Discussion
 ----------
 * `Multicompartmental modeling <https://github.com/brian-team/brian2/wiki/Open-questions:-Multicompartmental-modeling>`_
+* `Synapse creation <https://github.com/brian-team/brian2/wiki/Synapse-creation>`_
 
 Benchmarks
 ----------
