@@ -58,7 +58,7 @@ In general:
 S.connect(j='expr for var in candidates if condition')
 ```
 
-This would follow Python's standard generator syntax. The general approach for the `connect` argument then is: you use either `condition` (with optionally `p` and `n`) or you use `j`.
+This would follow Python's standard generator syntax. The general approach for the ``connect`` argument then is: you use either ``condition`` (with optionally ``p`` and ``n``) or you use ``j``.
 
 *Syntax 2 -- condition keyword*
 
