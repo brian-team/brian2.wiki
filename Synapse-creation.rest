@@ -71,7 +71,7 @@ In general:
 S.connect(j='expr for var in candidates', condition=..., p=...)
 ```
 
-The logic behind this would be that you can combine all keyword arguments in the natural(?) way: you can specify a set of candidates with either a ``condition`` or ``j`` or both and optionally a probability with ``p`` (which is logically equivalent to adding ``and rand()<p`` to the condition but may be implemented more efficiently).
+The logic behind this would be that you can combine all keyword arguments in the natural(?) way: you can specify a set of candidates with either a ``condition`` or ``j`` or both and optionally a probability with ``p``. Although we might consider not allowing ``j`` and ``p`` together, since the use of ``p`` would be redundant with the use of ``random_sample`` and combining the two would be weird.
 
 Other options
 -------------
