@@ -1,0 +1,30 @@
+See also: `#600 <https://github.com/brian-team/brian2/pull/600>`_, `#65 <https://github.com/brian-team/brian2/issues/65>`_.
+
+Current best option is to have two ways of creating synapses: a simplified syntax for common cases, and a very flexible but slightly more complicated generator syntax. The simplified syntax is basically what we already have:
+
+```
+S.connect(condition='True', p=1, n=1)
+S.connect(pre, post)
+```
+
+The first is interpreted as meaning create random synapses with probability p, and then keep them if the condition is satisfied, and then create n of them. The second means create explicit synapses using the arrays pre and post.
+
+The new generator syntax would look like this:
+
+```
+S.connect(j='i+k for k in range(-3, 4)')
+S.connect(j='k for k in range(0, N) if condition')
+S.connect(j='k for k in random_sample(0, N, p) if condition')
+S.connect(j='k for k in fixed_sample(0, N, num_targets)')
+```
+
+or in general:
+
+```
+S.connect(j='expr for var in candidates')
+S.connect(j='expr for var in candidates if condition')
+```
+
+where expr can be any integer expression, var can be any variable name, candidates should be one of ``range``, ``random_sample`` or ``fixed_sample`` and condition can be any boolean expression. ``range`` has the default meaning in Python. Random sample would be like setting ``p=...``, and ``fixed_sample(0, N, k)`` would return a randomly selected set of k integers between 0 and N-1.
+
+This syntax is easy to convert into different languages (numpy/c++/cython), very flexible, and allows for very efficient synapse construction (since range, random and fixed samples can all be efficiently iterated over). To start with, the candidates would be a fixed list (range, random, fixed), but the nice thing about this syntax is that because it's valid Python it makes it very easy to expand it in the future. It also means that it will be familiar to users, and that they can test out connectivity patterns by just writing it in standard Python code since it is actually a valid Python expression. Parsing it is also extremely easy using the Python ast module (about 20 lines of code).
