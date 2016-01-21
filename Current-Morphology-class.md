@@ -5,7 +5,7 @@ The implied geometry used to calculate axial resistances is the following:
 * `diameter` is the diameter in the middle of the compartment.
 * Truncated cones between the middle of successive compartments.
 * Half-cylinders at boundaries.
-This provides n+1 values for resistances, which are calculated from `diameter` and `length`. Capacitances and other surfacic quantities are directly calculated from `area`. Coordinates are not used for the simulation, i.e., they are electrically neutral. All quantities (membrane potential and other variables are assumed at the middle of the compartment).
+This provides n+1 values for resistances, which are calculated from `diameter` and `length`. Capacitances and other surfacic quantities are directly calculated from `area`. Coordinates are not used for the simulation, i.e., they are electrically neutral. All quantities (membrane potential and other variables) are assumed at the middle of the compartment. Note that resistances are calculated not in the Morphology class, but in the class that does the actual simulation.
 
 Therefore this is slightly different from Neuron, which considers that a branch is a sequence of truncated cones delimiting junctions between compartments. It might be different from the standard interpretation of the SWC format.
 
@@ -59,10 +59,17 @@ In summary, it seems that recursivity in these functions is misleading.
 ## Building trees
 
 Trees are building by adding branches at the end of one branch, never at the beginning.
+The coordinates of the subtree are relative before function call, and are absolute after function call.
+When a branch is added, coordinates and `distance` are shifted, so that the origin of the branch is
+now the end point of the parent. This is done recursively.
+
+This causes an oddness with the soma, which has zero coordinates and zero length.
+We might want to keep it at zero length (for the distance), but add an additional shift of
+one radius.
 
 ## Issues
 
 * This class was done with a tree structure originating from an isopotential soma in mind. It is problematic when the soma is modeled with several compartments.
 * One cannot make a tapering cable in this way, because the first half-compartment is always a cylinder. But this is a relatively small issue.
 * Junctions between two cylinders are incorrect for the calculation of the area: the area of the bigger cylinder should include the junction area. Also a small issue.
-* The list of coordinates of a branch is incomplete, unless the parent is known. Indeed the origin of the branch is the end point of the parent.
+* A `Morphology` or an isolated branch is assumed to start from the origin. But when a branch is connected, coordinates are shifted. Therefore the list of coordinates of a branch is incomplete, unless the parent is known. Indeed the origin of the branch is the end point of the parent.
