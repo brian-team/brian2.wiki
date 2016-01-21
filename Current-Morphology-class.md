@@ -23,10 +23,19 @@ If origin is not given, then some weirdness can happen. It then plots only n-1 s
 
 ### Cylinder
 
-
+It is a set of compartments with identical diameters, which makes it a uniform cylinder.
+One can either set the total length, or the coordinates of the end point, assuming origin at zero.
+Coordinates are generated if necessary, with a random direction.
 
 ### Soma
 
 The soma is treated electrically as an isopotential compartment, that is, with a finite area but a zero axial resistance. In practice, I think we use a small non-zero resistance.
 Area is calculated from diameter based on spherical geometry.
 Initially, it has zero length and coordinates (i.e. it is located at the origin).
+
+## Issues
+
+* This class was done with a tree structure originating from an isopotential soma. It is problematic when the soma is modeled with several compartments.
+* One cannot make a tapering cable in this way, because the first half-compartment is always a cylinder. But this is a relatively small issue.
+* Junctions between two cylinders are incorrect for the calculation of the area: the area of the bigger cylinder should include the junction area. Also a small issue.
+* The list of coordinates of a branch is incomplete, unless the parent is known. Indeed the origin of the branch is the end point of the parent.
