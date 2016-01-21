@@ -8,3 +8,13 @@ The implied geometry used to calculate axial resistances is the following:
 This provides n+1 values for resistances, which are calculated from `diameter` and `length`. Capacitances and other surfacic quantities are directly calculated from `area`. Coordinates are not used for the simulation, i.e., they are electrically neutral. All quantities (membrane potential and other variables are assumed at the middle of the compartment).
 
 Therefore this is slightly different from Neuron, which considers that a branch is a sequence of truncated cones delimiting junctions between compartments. It might be different from the standard interpretation of the SWC format.
+
+## Plotting
+
+Coordinates are used as end points, therefore only n-1 lines are plotted, except if an origin is stated, in which case there are n lines, and coordinates can be interpreted as end points of the compartments. Diameter is then the diameter of the compartment (ie the middle). When a tree is plotted, the child is plotted with origin being the end of the previous branch. In other words, children always originate from the end point of the parent branch. Therefore it plots a tree of branches, each branch being a sequence of cylinders, with diameter given by `diameter` and coordinates corresponding to end points of the cylinders.
+
+If there is a single compartment, a single point is plotted, with thickness equal to the diameter. It is assumed that this is the soma.
+
+Therefore coordinates `x`, `y`, `z` should thus be interpreted as the end points of the compartments, while `diameter` is the diameter at the middle of compartment.
+
+If origin is not given, then some weirdness can happen. It then plots only n-1 segments, with diameter equal to the `diameter` of the previous compartment. Diameter and coordinates are not in register anymore. A possible solution is to always consider that the origin of an isolated point is zero.
