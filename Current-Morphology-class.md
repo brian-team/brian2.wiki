@@ -9,7 +9,7 @@ This provides n+1 values for resistances, which are calculated from `diameter` a
 
 Therefore this is slightly different from Neuron, which considers that a branch is a sequence of truncated cones delimiting junctions between compartments. It might be different from the standard interpretation of the SWC format.
 
-## Plotting
+## Plotting and interpretation of coordinates
 
 Coordinates are used as end points, therefore only n-1 lines are plotted, except if an origin is stated, in which case there are n lines, and coordinates can be interpreted as end points of the compartments. Diameter is then the diameter of the compartment (ie the middle). When a tree is plotted, the child is plotted with origin being the end of the previous branch. In other words, children always originate from the end point of the parent branch. Therefore it plots a tree of branches, each branch being a sequence of cylinders, with diameter given by `diameter` and coordinates corresponding to end points of the cylinders.
 
