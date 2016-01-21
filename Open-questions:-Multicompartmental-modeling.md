@@ -1,4 +1,6 @@
 ## Basic representation of the morphology
+See the [description of the current Morphology class](https://github.com/brian-team/brian2/wiki/Current-Morphology-class).
+
 There are currently a few problems/inconsistencies with morphologies, especially those created from SWC files:
 
 1. While we consider all variables (e.g. `v`) to be taken in the middle of the compartment, coordinates `x`, `y`, `z` and the `distance` attribute are taken at its end.
