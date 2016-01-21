@@ -19,6 +19,12 @@ Therefore coordinates `x`, `y`, `z` should thus be interpreted as the end points
 
 If origin is not given, then some weirdness can happen. It then plots only n-1 segments, with diameter equal to the `diameter` of the previous compartment. Diameter and coordinates are not in register anymore. A possible solution is to always consider that the origin of an isolated point is zero.
 
+### Distance
+
+`distance` is meant to represent the distance between the origin (soma) and that compartment, by recursively summing the lengths of all compartments. However, currently, it actually doesn't do that (in `set_distance`) but instead calculates the distance of between the end point of each compartment and the origin of the branch.
+
+One additional issue here is that the soma has zero length, whereas its length for the calculation of distance should rather be equal to the diameter.
+
 ## Special morphologies
 
 ### Cylinder
@@ -35,7 +41,7 @@ Initially, it has zero length and coordinates (i.e. it is located at the origin)
 
 ## Issues
 
-* This class was done with a tree structure originating from an isopotential soma. It is problematic when the soma is modeled with several compartments.
+* This class was done with a tree structure originating from an isopotential soma in mind. It is problematic when the soma is modeled with several compartments.
 * One cannot make a tapering cable in this way, because the first half-compartment is always a cylinder. But this is a relatively small issue.
 * Junctions between two cylinders are incorrect for the calculation of the area: the area of the bigger cylinder should include the junction area. Also a small issue.
 * The list of coordinates of a branch is incomplete, unless the parent is known. Indeed the origin of the branch is the end point of the parent.
