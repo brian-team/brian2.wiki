@@ -1,4 +1,4 @@
-# Basic structure and relation to electrical properties
+## Basic structure and relation to electrical properties
 
 The basic Morphology class is a branch with n compartments. It also has a list and dictionary of children, which are branches. Each compartment has coordinates (`x`, `y`, `z`), `diameter`, `length`, `area` and `distance`.
 The implied geometry used to calculate axial resistances is the following:
