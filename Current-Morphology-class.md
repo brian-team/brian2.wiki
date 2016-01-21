@@ -18,3 +18,15 @@ If there is a single compartment, a single point is plotted, with thickness equa
 Therefore coordinates `x`, `y`, `z` should thus be interpreted as the end points of the compartments, while `diameter` is the diameter at the middle of compartment.
 
 If origin is not given, then some weirdness can happen. It then plots only n-1 segments, with diameter equal to the `diameter` of the previous compartment. Diameter and coordinates are not in register anymore. A possible solution is to always consider that the origin of an isolated point is zero.
+
+## Special morphologies
+
+### Cylinder
+
+
+
+### Soma
+
+The soma is treated electrically as an isopotential compartment, that is, with a finite area but a zero axial resistance. In practice, I think we use a small non-zero resistance.
+Area is calculated from diameter based on spherical geometry.
+Initially, it has zero length and coordinates (i.e. it is located at the origin).
