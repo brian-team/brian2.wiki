@@ -39,6 +39,27 @@ The soma is treated electrically as an isopotential compartment, that is, with a
 Area is calculated from diameter based on spherical geometry.
 Initially, it has zero length and coordinates (i.e. it is located at the origin).
 
+## Automatic geometrical calculations
+
+The `Morphology` class also does automatic calculations, like `set_distance`.
+
+`set_length` calculates lengths based on coordinates. However, it is only correct for an isolated branch
+that starts at the origin. Therefore, it can be used when building branches, but not after connecting them.
+
+`set_area` calculates the area of all compartments assuming cylindrical geometry of each compartment, using
+`diameter` and `length`.
+However, this is not consistent with the calculation of axial resistances, which assumes truncated cone
+geometry with midpoints.
+
+`set_coordinates` creates random coordinates from the lengths of compartments, with zero origin.
+Although it is recursive, all branches start at the origin.
+
+In summary, it seems that recursivity in these functions is misleading.
+
+## Building trees
+
+Trees are building by adding branches at the end of one branch, never at the beginning.
+
 ## Issues
 
 * This class was done with a tree structure originating from an isopotential soma in mind. It is problematic when the soma is modeled with several compartments.
