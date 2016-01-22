@@ -17,7 +17,7 @@ Second, since the resistance depends on intracellular resistivity, which is only
 
 The advantage here is that those values do not depend on the actual geometry of the compartment, so the simulation core does not need to know about it, and all geometrical aspects are confined into the Morphology module.
 
-__Thinking about diffusion
+_Thinking about diffusion_
 
 We need to keep in mind that we will want to also simulate diffusion at some point, which means we will want to know the volume of compartments. Let us have that also specified.
 
@@ -42,3 +42,8 @@ Diameter and end point coordinates are not core properties. Those are mainly use
 
 ## Building morphologies
 
+### Building blocks
+
+One way is to assemble a morphology with blocks such as cylinders.
+
+### Loading files
