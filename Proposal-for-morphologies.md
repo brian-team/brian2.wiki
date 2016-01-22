@@ -21,4 +21,4 @@ We need to keep in mind that we will want to also simulate diffusion at some poi
 
 ## Geometrical properties
 
-Those are used mostly for plotting and access (eg, access point at distance 10 um).
+Those are used mostly for plotting and access (eg, access point at distance 10 um). Access also goes through the Morphology class.
