@@ -1,6 +1,8 @@
 Morphology are used for two purposes: for simulation, and for access and plotting. For simulation, the geometry doesn't actually matter, only the electrical properties do. I propose to separate those two sets of properties.
 
-## Electrical properties
+## Core properties
+
+### Electrical properties
 
 A morphology consists of a tree, each node being a branch. Each branch is a set of compartments. What we need to know for a simulation is:
 * area of each compartment;
@@ -15,11 +17,11 @@ Second, since the resistance depends on intracellular resistivity, which is only
 
 The advantage here is that those values do not depend on the actual geometry of the compartment, so the simulation core does not need to know about it, and all geometrical aspects are confined into the Morphology module.
 
-### Thinking about diffusion
+__Thinking about diffusion
 
 We need to keep in mind that we will want to also simulate diffusion at some point, which means we will want to know the volume of compartments. Let us have that also specified.
 
-## Geometrical properties
+### Geometrical properties
 
 Those are used mostly for plotting and access (eg, access point at distance 10 um). Access also goes through the Morphology class. What matters mostly for access is the `distance` parameter. Specifically, we need to know the distance (along the branch, not Euclidian distance) of end points of compartments to the origin of the branch. This is also somehow independent of what specific geometry is implied. It is directly implied by the `length` parameter (cumulative sum) and therefore `length` should be understood as length along the branch, not Euclidian distance.
 
@@ -27,7 +29,7 @@ In summary, coordinates should be decoupled from other parameters (length, area 
 
 We should also think about extracellular field calculations at some point.
 
-## Summary
+### Summary
 
 The basic idea is that the core specification of morphologies is independent of implied geometry (cylinder, truncated cones, etc). Each compartment is defined by:
 * (electrical) midpoint coordinates;
@@ -37,3 +39,6 @@ The basic idea is that the core specification of morphologies is independent of 
 * volume.
 
 Diameter and end point coordinates are not core properties. Those are mainly used for plotting purposes, and they depend on the specific geometry (cylinder, truncated cone, sphere).
+
+## Building morphologies
+
