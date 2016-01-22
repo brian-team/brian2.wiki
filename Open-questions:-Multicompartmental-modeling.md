@@ -1,3 +1,5 @@
+See the [proposal for a Morphology class](https://github.com/brian-team/brian2/wiki/Proposal-for-morphologies).
+
 ## Basic representation of the morphology
 See the [description of the current Morphology class](https://github.com/brian-team/brian2/wiki/Current-Morphology-class).
 
