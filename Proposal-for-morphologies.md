@@ -55,5 +55,8 @@ One issue is what to do with the surface at the two ends of a cylinder or trunca
 
 _Multicompartmental soma_
 
+First of all, it should be checked that simulation do not assume that the first compartment is an isopotential soma.
+
+One problem is to build the dendritic tree when the soma has several compartments. Then how to connect branches at different ends (or even in the middle)? In the current system, connecting a branch at the start actually means that the soma is the child of a dendrite. This could be built indeed in this way, but it might not be the most elegant solution.
 
 ### Loading files
