@@ -24,3 +24,16 @@ We need to keep in mind that we will want to also simulate diffusion at some poi
 Those are used mostly for plotting and access (eg, access point at distance 10 um). Access also goes through the Morphology class. What matters mostly for access is the `distance` parameter. Specifically, we need to know the distance (along the branch, not Euclidian distance) of end points of compartments to the origin of the branch. This is also somehow independent of what specific geometry is implied. It is directly implied by the `length` parameter (cumulative sum) and therefore `length` should be understood as length along the branch, not Euclidian distance.
 
 In summary, coordinates should be decoupled from other parameters (length, area etc). The question what the coordinates should refer to in terms of geometry, but that is mostly meaningful for plotting purposes. I would suggest that the coordinates correspond to those of the electrical midpoint, as defined previously, because it corresponds to where the values of V etc are taken. Depending on the geometry, end points can be calculated directly from the other geometrico-electrical parameters.
+
+We should also think about extracellular field calculations at some point.
+
+## Summary
+
+The basic idea is that the core specification of morphologies is independent of implied geometry (cylinder, truncated cones, etc). Each compartment is defined by:
+* (electrical) midpoint coordinates;
+* geometrical curved length (not Euclidian distance between endpoints);
+* area;
+* resistive length;
+* volume.
+
+Diameter and end point coordinates are not core properties. Those are mainly used for plotting purposes, and they depend on the specific geometry (cylinder, truncated cone, sphere).
