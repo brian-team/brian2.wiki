@@ -49,6 +49,11 @@ One way is to assemble a morphology with blocks such as cylinders. We will need 
 * Cylinder.
 * Sequence of truncated cones. I think this is better than a sequence of cylinders because diameter is continuous (and so we don't have the problem of what to with the surface at junctions). Given that a cylinder is a sequence of truncated cones, this could be the default Morphology type.
 
+_Boundary surfaces_
+
 One issue is what to do with the surface at the two ends of a cylinder or truncated cones. Physically, those should be included in the calculation of area for the two compartments. I propose to do that. Then when a branch is connected, the area of the end compartment of the parent branch of and of the start compartment of the child are updated.
+
+_Multicompartmental soma_
+
 
 ### Loading files
