@@ -47,7 +47,7 @@ Diameter and end point coordinates are not core properties. Those are mainly use
 One way is to assemble a morphology with blocks such as cylinders. We will need the following kinds of blocks:
 * Isopotential sphere. This is the `Soma` class.
 * Cylinder.
-* Sequence of truncated cones. I think this is better than a sequence of cylinders because diameter is continuous (and so we don't have the problem of what to with the surface at junctions). Given that a cylinder is a sequence of truncated cones, this could be the default Morphology type.
+* Sequence of truncated cones. I think this is better than a sequence of cylinders because diameter is continuous (and so we don't have the problem of what to do with the surface at junctions). Given that a cylinder is a sequence of truncated cones, this could be the default Morphology type. This implies that n+1 diameters are needed.
 
 _Boundary surfaces_
 
@@ -55,8 +55,12 @@ One issue is what to do with the surface at the two ends of a cylinder or trunca
 
 _Multicompartmental soma_
 
-First of all, it should be checked that simulation do not assume that the first compartment is an isopotential soma.
+First of all, it should be checked that simulation does not assume that the first compartment is an isopotential soma.
 
 One problem is to build the dendritic tree when the soma has several compartments. Then how to connect branches at different ends (or even in the middle)? In the current system, connecting a branch at the start actually means that the soma is the child of a dendrite. This could be built indeed in this way, but it might not be the most elegant solution.
 
 ### Loading files
+
+### Resegmenting
+
+Resegmenting is not difficult in the context of general geometrical parameters (area, electric length), it is more challenging for coordinates. That is, to split a compartment in two, we might divide electric length, area etc by two (does that work?). Coordinate interpolation is done independently (ie we do not enforce consistence).
