@@ -31,22 +31,24 @@ The properties should not be directly modifiable by the user; rather, set at con
 I propose the following two basic morphologies for branches:
 
 * Isopotential sphere. This corresponds to the `Soma` class. It has zero resistive length but positive area.
-* Sequence of truncated cones. This is better than a sequence of cylinders for two reasons: it is more compatible with other tools and formats, and diameter is continuous (and so we don't have the problem of what to do with the surface at junctions). Given that a cylinder is a sequence of truncated cones. This implies that n+1 diameters are needed.
+* Sequence of truncated cones. This is better than a sequence of cylinders for two reasons: it is more compatible with other tools and formats, and diameter is continuous (and so we don't have the problem of what to do with the surface at junctions). This implies that n+1 diameters are needed. A cylinder is a sequence of truncated cones and therefore can simply be a subclass.
 
-I propose that the basic Morphology class does not have a specific geometry. This might reduce some confusions. Therefore, it cannot be plotted. Alternatively, we also define a Branch class, and a morphology is plotted by recursively plotting branches. Only branches have a specific geometry. This might be cleaner.
+I propose that the basic Morphology class does not have a specific geometry. This might reduce some confusions. Instead, maybe we could define a Branch class, and a morphology is plotted by recursively plotting branches. Only branches have a specific geometry. This might be cleaner. Therefore we would have:
+
+* Branch as the base class, no implied geometry. But it could possibly be plotted by using the coordinates, although it would just be segments, and the tree would not be connected. Or we do not define plotting methods at all.
+* Soma (isopotential sphere) inherits from Branch.
+* Sequence of truncated cones inherits from Branch (but we need a name!).
+* Cylinder inherits from truncated cones.
+
+Alternatively, Branch is a sequence of truncated cones, and then Soma redefines the relevant methods. We probably don't need other types of geometries.
+
+### Boundary surfaces
+
+One issue is what to do with the surface at the two ends of a cylinder or truncated cones. Physically, those should be included in the calculation of area for the two compartments. I propose to do that, and when a branch is connected, the area of the end compartment of the parent branch of and of the start compartment of the child are updated. This means that Branch must define two methods that are called when either end is connected, with argument the section area of the connecting branch.
 
 ## Building morphologies
 
-One way is to assemble a morphology with blocks such as cylinders. We will need the following kinds of blocks:
-* Isopotential sphere. This is the `Soma` class.
-* Cylinder.
-* Sequence of truncated cones. I think this is better than a sequence of cylinders because diameter is continuous (and so we don't have the problem of what to do with the surface at junctions). Given that a cylinder is a sequence of truncated cones, this could be the default Morphology type. This implies that n+1 diameters are needed.
-
-_Boundary surfaces_
-
-One issue is what to do with the surface at the two ends of a cylinder or truncated cones. Physically, those should be included in the calculation of area for the two compartments. I propose to do that. Then when a branch is connected, the area of the end compartment of the parent branch of and of the start compartment of the child are updated.
-
-_Multicompartmental soma_
+### Multicompartmental soma
 
 First of all, it should be checked that simulation does not assume that the first compartment is an isopotential soma.
 
