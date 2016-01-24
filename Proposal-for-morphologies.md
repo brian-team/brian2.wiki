@@ -5,10 +5,15 @@ I propose 1) to clearly separate properties that are relevant for simulation (i.
 ## Core structure and properties
 
 A morphology is a tree, each node being a branch. Each branch is a set of compartments. For each compartment, properties are:
+
 1. area (to calculate transmembrane currents)
+
 2. volume (for diffusion)
+
 3. curved length
+
 4. resistive length (for axial currents)
+
 5. x,y,z coordinates of electrical midpoint
 
 Some explanations for the last two properties (4 and 5). Since the resistance depends on intracellular resistivity, which is only specified later, we instead calculate an effective length, that is, so that resistance is intracellular resistivity divided by effective length (for a cylinder, pi * d**2/4L). This gives a quantity that has units of meter, which we call the resistive length. Then, (x,y,z) coordinates correspond to the actual coordinates of all properties such as V, Im and others, i.e., the midpoint of the compartment. It makes sense (and is simpler) to choose the midpoint of the compartment as the point that splits the resistive length in two equal parts. For a cylinder, this would simply be the geometrical midpoint, but for a truncated cone, it would be biased towards the smaller end. This way, it is very easy to calculate the resistance between two successive compartments, which is just the average resistance of the two compartments. In the same way, the resistances at the two ends of the branch are just half-resistances of the corresponding compartments.
