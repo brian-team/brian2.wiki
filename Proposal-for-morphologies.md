@@ -46,6 +46,8 @@ Alternatively, Branch is a sequence of truncated cones, and then Soma redefines 
 
 One issue is what to do with the surface at the two ends of a cylinder or truncated cones. Physically, those should be included in the calculation of area for the two compartments. I propose to do that, and when a branch is connected, the area of the end compartment of the parent branch of and of the start compartment of the child are updated. This means that Branch must define two methods that are called when either end is connected, with argument the section area of the connecting branch.
 
+However, this needs some thought, because there is the case of branching (ie the branch divides in two or more branches). In that case, it is possible that the total section area of the children exceeds the section area of the parent. In fact, I am wondering whether the standard treatment of branching in cable theory might not be inaccurate, since there can be continuity at branching with circular sections (should we think about that?).
+
 ## Building morphologies
 
 ### Multicompartmental soma
@@ -54,8 +56,10 @@ First of all, it should be checked that simulation does not assume that the firs
 
 One problem is to build the dendritic tree when the soma has several compartments. Then how to connect branches at different ends (or even in the middle)? In the current system, connecting a branch at the start actually means that the soma is the child of a dendrite. This could be built indeed in this way, but it might not be the most elegant solution.
 
-## Loading files
+### Loading files
 
 ## Resegmenting
 
-Resegmenting is not difficult in the context of general geometrical parameters (area, electric length), it is more challenging for coordinates. That is, to split a compartment in two, we might divide electric length, area etc by two (does that work?). Coordinate interpolation is done independently (ie we do not enforce consistence).
+Resegmenting is not difficult in the context of general geometrical parameters (area, electric length), it is more challenging for coordinates. That is, to split a compartment in two, we might divide electric length, area etc by two (we should check what Neuron does). Coordinate interpolation is done independently (ie we do not enforce consistence).
+
+I propose that resegmenting is done by producing a new Morphology object. We might want to keep a link to the original one for plotting (i.e. each compartment in the new morphology maps to a subbranch in the old morphology).
