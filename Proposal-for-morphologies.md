@@ -26,9 +26,16 @@ All these properties above are considered independent. Diameter and end point co
 
 The properties should not be directly modifiable by the user; rather, set at construction time.
 
-## Building morphologies
+## Specific morphologies
 
-### Building blocks
+I propose the following two basic morphologies for branches:
+
+* Isopotential sphere. This corresponds to the `Soma` class. It has zero resistive length but positive area.
+* Sequence of truncated cones. This is better than a sequence of cylinders for two reasons: it is more compatible with other tools and formats, and diameter is continuous (and so we don't have the problem of what to do with the surface at junctions). Given that a cylinder is a sequence of truncated cones. This implies that n+1 diameters are needed.
+
+I propose that the basic Morphology class does not have a specific geometry. This might reduce some confusions. Therefore, it cannot be plotted. Alternatively, we also define a Branch class, and a morphology is plotted by recursively plotting branches. Only branches have a specific geometry. This might be cleaner.
+
+## Building morphologies
 
 One way is to assemble a morphology with blocks such as cylinders. We will need the following kinds of blocks:
 * Isopotential sphere. This is the `Soma` class.
@@ -45,8 +52,8 @@ First of all, it should be checked that simulation does not assume that the firs
 
 One problem is to build the dendritic tree when the soma has several compartments. Then how to connect branches at different ends (or even in the middle)? In the current system, connecting a branch at the start actually means that the soma is the child of a dendrite. This could be built indeed in this way, but it might not be the most elegant solution.
 
-### Loading files
+## Loading files
 
-### Resegmenting
+## Resegmenting
 
 Resegmenting is not difficult in the context of general geometrical parameters (area, electric length), it is more challenging for coordinates. That is, to split a compartment in two, we might divide electric length, area etc by two (does that work?). Coordinate interpolation is done independently (ie we do not enforce consistence).
