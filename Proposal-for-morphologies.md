@@ -48,7 +48,13 @@ One issue is what to do with the surface at the two ends of a cylinder or trunca
 
 However, this needs some thought, because there is the case of branching (ie the branch divides in two or more branches). In that case, it is possible that the total section area of the children exceeds the section area of the parent. In fact, I am wondering whether the standard treatment of branching in cable theory might not be inaccurate, since there can be continuity at branching with circular sections (should we think about that?).
 
+As far as I know, current tools ignore this point and simply assume that no current passes through free boundary surfaces. So we could start in this way. A third option is to add a boundary surface only when the surface is not bound (i.e. leaves of the tree).
+
 ## Building morphologies
+
+### Building by assembling blocks
+
+There are basically two ways of building morphologies: by loading a file, and by assembling blocks, mainly soma and truncated cones (or cylinders). In the current system, a morphology can be added as a child of another morphology, which means at the end of the main branch. This uses `setattr`. For example: `soma.axon = Cylinder(...)`.
 
 ### Multicompartmental soma
 
@@ -62,4 +68,4 @@ One problem is to build the dendritic tree when the soma has several compartment
 
 Resegmenting is not difficult in the context of general geometrical parameters (area, electric length), it is more challenging for coordinates. That is, to split a compartment in two, we might divide electric length, area etc by two (we should check what Neuron does). Coordinate interpolation is done independently (ie we do not enforce consistence).
 
-I propose that resegmenting is done by producing a new Morphology object. We might want to keep a link to the original one for plotting (i.e. each compartment in the new morphology maps to a subbranch in the old morphology).
+I propose that resegmenting is done by producing a new Morphology object. We might want to keep a link to the original one for plotting (i.e. each compartment in the new morphology maps to a subbranch in the old morphology). In that case, simulation is done on the new morphology, but the compartments are mapped to old one for plotting.
