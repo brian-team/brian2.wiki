@@ -26,6 +26,8 @@ All these properties above are considered independent. Diameter and end point co
 
 The properties should not be directly modifiable by the user; rather, set at construction time.
 
+_Note:_ I am just realizing that the electrical equivalent circuit at branches might be a bit inaccurate (to check; maybe not).
+
 ## Specific morphologies
 
 I propose the following two basic morphologies for branches:
@@ -56,13 +58,26 @@ As far as I know, current tools ignore this point and simply assume that no curr
 
 There are basically two ways of building morphologies: by loading a file, and by assembling blocks, mainly soma and truncated cones (or cylinders). In the current system, a morphology can be added as a child of another morphology, which means at the end of the main branch. This uses `setattr`. For example: `soma.axon = Cylinder(...)`.
 
-### Multicompartmental soma
+This is normally fine except when the soma has several compartments (ie is not an isopotential compartment)
+(first of all, it should be checked that the simulation does not assume that the first compartment is an isopotential soma).
+How to connect branches at different ends (or even in the middle)?
 
-First of all, it should be checked that simulation does not assume that the first compartment is an isopotential soma.
+There are different options. One is to define an arbitrary root, as a compartment of negligible area and length. From there, branches can be inserted. The soma is then itself a tree. It is not very elegant. Otherwise, we need to consider 1) a nice syntax, 2) a new data structure. For simulation, the data must be a tree (unless we change the simulation core quite a bit). At least, there cannot be branches stemming from a midpoint of the soma (we have only boundary conditions at the two ends). So in any case, if we allow it, then the soma cannot be a single branch. This suggests that Soma should be a special class (see below). No other branch would exhibit this kind of issue.
 
-One problem is to build the dendritic tree when the soma has several compartments. Then how to connect branches at different ends (or even in the middle)? In the current system, connecting a branch at the start actually means that the soma is the child of a dendrite. This could be built indeed in this way, but it might not be the most elegant solution.
+### The soma
+
+To allow multicompartmental soma with branches at different points, we need a special class. The soma has the following particularities:
+* It is made of several branches of the underlying tree, where one branch is an isopotential compartment considered the root (alternatively, one branch is a root, but we need to take this into account in the simulation - possible but needs probably some rewriting).
+* These branches are connected sequentially.
+* There are morphologies stemming from the junctions.
+* These morphologies can be accessed directly by their name (eg axon, dendrite, etc). This can simply take the form of a dictionary.
+* A morphology can be inserted at any point in the soma. When this happens, a branch of the soma is split in two (hidden from the user).
+
+In other words, the Soma is a kind of sub-tree.
 
 ### Loading files
+
+The main problem we have is with the issue of multicompartmental soma mentioned above.
 
 ## Resegmenting
 
