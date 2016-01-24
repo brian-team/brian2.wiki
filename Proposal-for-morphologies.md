@@ -1,44 +1,25 @@
-Morphology are used for two purposes: for simulation, and for access and plotting. For simulation, the geometry doesn't actually matter, only the electrical properties do. I propose to separate those two sets of properties.
+Morphology are used for simulation, access and plotting. For simulation, the geometry doesn't actually matter, only the electrical properties do. For access, the Morphology class is used to return the index of the compartment. Plotting should also be dealt with by the Morphology class.
 
-## Core properties
+I propose 1) to clearly separate properties that are relevant for simulation (i.e. electrically relevant) from others, 2) to make geometrical and electrical properties independent (ie not compute electrical properties from geometrical properties as is done currently), the relation being dealt with by the Morphology class, depending on specific implied geometry (eg truncated cone).
 
-### Electrical properties
+## Core structure and properties
 
-A morphology consists of a tree, each node being a branch. Each branch is a set of compartments. What we need to know for a simulation is:
-* area of each compartment;
-* resistance between two successive compartments;
-* (half-)resistance at the end points.
+A morphology is a tree, each node being a branch. Each branch is a set of compartments. For each compartment, properties are:
+1. area (to calculate transmembrane currents)
+2. volume (for diffusion)
+3. curved length
+4. resistive length (for axial currents)
+5. x,y,z coordinates of electrical midpoint
 
-I propose the following idea.
+Some explanations for the last two properties (4 and 5). Since the resistance depends on intracellular resistivity, which is only specified later, we instead calculate an effective length, that is, so that resistance is intracellular resistivity divided by effective length (for a cylinder, pi * d**2/4L). This gives a quantity that has units of meter, which we call the resistive length. Then, (x,y,z) coordinates correspond to the actual coordinates of all properties such as V, Im and others, i.e., the midpoint of the compartment. It makes sense (and is simpler) to choose the midpoint of the compartment as the point that splits the resistive length in two equal parts. For a cylinder, this would simply be the geometrical midpoint, but for a truncated cone, it would be biased towards the smaller end. This way, it is very easy to calculate the resistance between two successive compartments, which is just the average resistance of the two compartments. In the same way, the resistances at the two ends of the branch are just half-resistances of the corresponding compartments.
 
-First, we only store the area and total resistance of each compartment. We then assume that potential and other variables are meant at electrical, and not geometrical, middle points. That is, at half-resistance. The geometrical meaning would depend on the implied geometry, but in practice it doesn't really matter. In this way we can readily deduce all required values (i.e. sum half-resistance of successive compartments).
+Curved length (3) is the geometrical length of the compartment, but not the Euclidian distance between the two end points. It is rather the total length along the possibly curved compartment. It is therefore decoupled from coordinates. This will make it easier for resegmenting a tree.
 
-Second, since the resistance depends on intracellular resistivity, which is only specified later, we instead calculated an effective length, that is, so that resistance is intracellular resistivity divided by effective length (for a cylinder, pi * d**2/4L).
+We may add, for convenience, a `distance` properties, which is the distance from the origin of the branch to the midpoint (derived from curved length). This can be useful when setting channel properties (point to think about; we might rather want distance from the soma than from origin, for example). Alternatively, we could also have a `position` property, which would indicate the distance relative to the total curved length (between 0 and 1). But in all cases, all properties that are state variables of the spatial neuron are meant at the electrical point.
 
-The advantage here is that those values do not depend on the actual geometry of the compartment, so the simulation core does not need to know about it, and all geometrical aspects are confined into the Morphology module.
+All these properties above are considered independent. Diameter and end point coordinates are not core properties, but depend on the specific geometry (cylinder, truncated cone, sphere). The old 'distance' (in the previous version) is only used internally for access (i.e. to determine which compartment is meant when specifying a distance). We only need distance from branch origin, not from soma origin.
 
-_Thinking about diffusion_
-
-We need to keep in mind that we will want to also simulate diffusion at some point, which means we will want to know the volume of compartments. Let us have that also specified.
-
-### Geometrical properties
-
-Those are used mostly for plotting and access (eg, access point at distance 10 um). Access also goes through the Morphology class. What matters mostly for access is the `distance` parameter. Specifically, we need to know the distance (along the branch, not Euclidian distance) of end points of compartments to the origin of the branch. This is also somehow independent of what specific geometry is implied. It is directly implied by the `length` parameter (cumulative sum) and therefore `length` should be understood as length along the branch, not Euclidian distance.
-
-In summary, coordinates should be decoupled from other parameters (length, area etc). The question what the coordinates should refer to in terms of geometry, but that is mostly meaningful for plotting purposes. I would suggest that the coordinates correspond to those of the electrical midpoint, as defined previously, because it corresponds to where the values of V etc are taken. Depending on the geometry, end points can be calculated directly from the other geometrico-electrical parameters.
-
-We should also think about extracellular field calculations at some point.
-
-### Summary
-
-The basic idea is that the core specification of morphologies is independent of implied geometry (cylinder, truncated cones, etc). Each compartment is defined by:
-* (electrical) midpoint coordinates;
-* geometrical curved length (not Euclidian distance between endpoints);
-* area;
-* resistive length;
-* volume.
-
-Diameter and end point coordinates are not core properties. Those are mainly used for plotting purposes, and they depend on the specific geometry (cylinder, truncated cone, sphere). Distance is only used internally for access (i.e. to determine which compartment is meant when specifying a distance). We only need distance from branch origin, not from soma origin.
+The properties should not be directly modifiable by the user; rather, set at construction time.
 
 ## Building morphologies
 
