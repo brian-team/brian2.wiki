@@ -53,7 +53,7 @@ For the future, we should however give it a thought. Boundary surfaces could be 
 
 There are basically two ways of building morphologies: by loading a file, and by assembling blocks, mainly soma and truncated cones (or cylinders). In the current system, a morphology can be added as a child of another morphology, which means at the end of the main branch. This uses `setattr`. For example: `soma.axon = Cylinder(...)`. I propose to keep it this way for the moment. All these blocks have an origin (which may be implicitly specified by the coordinates and parameters).
 
-When a block is built by giving its dimensions (eg diameter, length etc), the origin is by default zero. When it is inserted at the end of a morphology, the origin is shifted to ensure spatial continuity. The angle is chosen either at random, or (better) by an algorithm.
+When a block is built by giving its dimensions (eg diameter, length etc), the origin is by default zero. When it is inserted at the end of a morphology, the origin is shifted to ensure spatial continuity. This implies that all branches must have an endpoint (this is actually a bit tricky for the sphere and probably requires a special case). The angle is chosen either at random, or (better) by an algorithm.
 
 ### The question of the soma
 
