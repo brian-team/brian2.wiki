@@ -37,22 +37,17 @@ I propose the following two basic morphologies for branches:
 * Isopotential sphere. This corresponds to the `Soma` class. It has zero resistive length but positive area.
 * Sequence of truncated cones. This is better than a sequence of cylinders for two reasons: it is more compatible with other tools and formats, and diameter is continuous (and so we don't have the problem of what to do with the surface at junctions). This implies that n+1 diameters are needed. A cylinder is a sequence of truncated cones and therefore can simply be a subclass.
 
-I propose that the basic Morphology class does not have a specific geometry. This might reduce some confusions. Instead, maybe we could define a Branch class, and a morphology is plotted by recursively plotting branches. Only branches have a specific geometry. This might be cleaner. Therefore we would have:
-
-* Branch as the base class, no implied geometry. But it could possibly be plotted by using the coordinates, although it would just be segments, and the tree would not be connected. Or we do not define plotting methods at all.
-* Soma (isopotential sphere) inherits from Branch.
-* Sequence of truncated cones inherits from Branch (but we need a name!).
-* Cylinder inherits from truncated cones.
-
-Alternatively, Branch is a sequence of truncated cones, and then Soma redefines the relevant methods. We probably don't need other types of geometries.
+I propose that the basic Morphology class does not have a specific geometry. This might reduce some confusions. Then:
+* Branch derives from Morphology, and assumes a sequence of truncated cones.
+* Cylinder derives from Branch (or from Morphology).
+* Soma derives from Morphology, and is an isopotential single compartment. Spherical geometry is assumed.
+* We may want to define a class derived from Branch for recompartmenting (merging compartments).
 
 ### Boundary surfaces
 
-One issue is what to do with the surface at the two ends of a cylinder or truncated cones. Physically, those should be included in the calculation of area for the two compartments. I propose to do that, and when a branch is connected, the area of the end compartment of the parent branch of and of the start compartment of the child are updated. This means that Branch must define two methods that are called when either end is connected, with argument the section area of the connecting branch.
+One issue is what to do with the surface at the two ends of a cylinder or truncated cones. Physically, those should be included in the calculation of area for the two compartments. However, as far as I know, no tool includes them. Furthermore, it is not obvious what to do at branching points. Therefore, I suggest to ignore it.
 
-However, this needs some thought, because there is the case of branching (ie the branch divides in two or more branches). In that case, it is possible that the total section area of the children exceeds the section area of the parent. In fact, I am wondering whether the standard treatment of branching in cable theory might not be inaccurate, since there can be continuity at branching with circular sections (should we think about that?).
-
-As far as I know, current tools ignore this point and simply assume that no current passes through free boundary surfaces. So we could start in this way. A third option is to add a boundary surface only when the surface is not bound (i.e. leaves of the tree).
+For the future, we should however give it a thought. Boundary surfaces could be included at construction, and then partially removed when branches are connected.
 
 ## Building morphologies
 
