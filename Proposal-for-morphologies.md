@@ -1,5 +1,3 @@
-_Note: Only the first section (core structures) should be considered mature, the rest is work in progress._
-
 Morphology are used for simulation, access and plotting. For simulation, the geometry doesn't actually matter, only the electrical properties do. For access, the Morphology class is used to return the index of the compartment. Plotting should also be dealt with by the Morphology class.
 
 I propose 1) to clearly separate properties that are relevant for simulation (i.e. electrically relevant) from others, 2) to make geometrical and electrical properties independent (ie not compute electrical properties from geometrical properties as is done currently), the relation being dealt with by the Morphology class, depending on specific implied geometry (eg truncated cone).
@@ -53,7 +51,9 @@ For the future, we should however give it a thought. Boundary surfaces could be 
 
 ### Building by assembling blocks
 
-There are basically two ways of building morphologies: by loading a file, and by assembling blocks, mainly soma and truncated cones (or cylinders). In the current system, a morphology can be added as a child of another morphology, which means at the end of the main branch. This uses `setattr`. For example: `soma.axon = Cylinder(...)`. I propose to keep it this way for the moment.
+There are basically two ways of building morphologies: by loading a file, and by assembling blocks, mainly soma and truncated cones (or cylinders). In the current system, a morphology can be added as a child of another morphology, which means at the end of the main branch. This uses `setattr`. For example: `soma.axon = Cylinder(...)`. I propose to keep it this way for the moment. All these blocks have an origin (which may be implicitly specified by the coordinates and parameters).
+
+When a block is built by giving its dimensions (eg diameter, length etc), the origin is by default zero. When it is inserted at the end of a morphology, the origin is shifted to ensure spatial continuity. The angle is chosen either at random, or (better) by an algorithm.
 
 ### The question of the soma
 
