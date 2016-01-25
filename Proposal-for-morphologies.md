@@ -6,7 +6,7 @@ I propose 1) to clearly separate properties that are relevant for simulation (i.
 
 ## Core structure and properties
 
-A morphology is a tree, each node being a branch. Each branch is a set of compartments. For each compartment, properties are:
+A morphology is a tree, each node being a branch. Each branch is a linear set of compartments, with junction points at the two ends (parent side / children side). For each compartment, properties are:
 
 1. area (to calculate transmembrane currents)
 
@@ -53,30 +53,23 @@ For the future, we should however give it a thought. Boundary surfaces could be 
 
 ### Building by assembling blocks
 
-There are basically two ways of building morphologies: by loading a file, and by assembling blocks, mainly soma and truncated cones (or cylinders). In the current system, a morphology can be added as a child of another morphology, which means at the end of the main branch. This uses `setattr`. For example: `soma.axon = Cylinder(...)`.
+There are basically two ways of building morphologies: by loading a file, and by assembling blocks, mainly soma and truncated cones (or cylinders). In the current system, a morphology can be added as a child of another morphology, which means at the end of the main branch. This uses `setattr`. For example: `soma.axon = Cylinder(...)`. I propose to keep it this way for the moment.
 
-This is normally fine except when the soma has several compartments (ie is not an isopotential compartment)
-(first of all, it should be checked that the simulation does not assume that the first compartment is an isopotential soma).
-How to connect branches at different ends (or even in the middle)?
+### The question of the soma
 
-There are different options. One is to define an arbitrary root, as a compartment of negligible area and length. From there, branches can be inserted. The soma is then itself a tree. It is not very elegant. Otherwise, we need to consider 1) a nice syntax, 2) a new data structure. For simulation, the data must be a tree (unless we change the simulation core quite a bit). At least, there cannot be branches stemming from a midpoint of the soma (we have only boundary conditions at the two ends). So in any case, if we allow it, then the soma cannot be a single branch. This suggests that Soma should be a special class (see below). No other branch would exhibit this kind of issue.
-
-There is a general question of modeling here. Does it make sense to break up the soma in a sequence of little cylinders? Cable theory is based on the assumption that the neuron is isopotential in the radial direction. But in the case of the soma, we would end up with little cylinders that have large diameter and small length.
-
-### The soma
-
-To allow multicompartmental soma with branches at different points, we need a special class. The soma has the following particularities:
-* It is made of several branches of the underlying tree, where one branch is an isopotential compartment considered the root (alternatively, one branch is a root, but we need to take this into account in the simulation - possible but needs probably some rewriting).
-* These branches are connected sequentially.
-* There are morphologies stemming from the junctions.
-* These morphologies can be accessed directly by their name (eg axon, dendrite, etc). This can simply take the form of a dictionary.
-* A morphology can be inserted at any point in the soma. When this happens, a branch of the soma is split in two (hidden from the user).
-
-In other words, the Soma is a kind of sub-tree.
+In some cases, the soma is built up of several compartments. It is possible to do this in the current system, but one cannot attach branches (eg an axon and a dendrite) at two different ends of the soma. One needs to have e.g. a dendrite, of which the soma is a child, and the axon is a child of the soma. Then a dendrite is the root of the tree. It is also possible to do it more generally, with branches at midpoints of the soma, by breaking up the soma in pieces. It is of course not very elegant from the user side. I suggest to keep it this way for the moment. Later on, we might allow it with a specific syntax. It requires a new class where the main branch is a view on a set of branches.
 
 ### Loading files
 
-The main problem we have is with the issue of multicompartmental soma mentioned above.
+The main problem we have is with the issue of multicompartmental soma mentioned above. There two options. Let us start with option 1.
+
+_Option 1: isopotential soma_
+
+We simply merge all compartments labeled as soma into a single isopotential soma of equivalent area, and make it the root of the tree.
+
+_Option 2: multibranch soma and views_
+
+We keep the tree structure, but the root is not the soma anymore but a dendrite. There is no object corresponding to the soma, which is split up across multiple branches. For convenience, a special compartment is designated as soma (say, the center of the soma). However, we lose easy access to the dendrites and axon (ie they are not children of the soma). To solve this, we could introduce a higher-order class that is sort of view on the morphology (e.g. one could write soma.axon and soma.dendrite even though axon and dendrite are not children of the soma). This mechanism would be used also for labeling different parts of the tree (e.g. the labels in SWC files and in Neurolucida files).
 
 ## Resegmenting
 
