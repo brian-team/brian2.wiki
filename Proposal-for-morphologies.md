@@ -1,3 +1,5 @@
+_Note:_ Only the first section (core structures) should be considered mature, the rest is work in progress.
+
 Morphology are used for simulation, access and plotting. For simulation, the geometry doesn't actually matter, only the electrical properties do. For access, the Morphology class is used to return the index of the compartment. Plotting should also be dealt with by the Morphology class.
 
 I propose 1) to clearly separate properties that are relevant for simulation (i.e. electrically relevant) from others, 2) to make geometrical and electrical properties independent (ie not compute electrical properties from geometrical properties as is done currently), the relation being dealt with by the Morphology class, depending on specific implied geometry (eg truncated cone).
@@ -63,6 +65,8 @@ This is normally fine except when the soma has several compartments (ie is not a
 How to connect branches at different ends (or even in the middle)?
 
 There are different options. One is to define an arbitrary root, as a compartment of negligible area and length. From there, branches can be inserted. The soma is then itself a tree. It is not very elegant. Otherwise, we need to consider 1) a nice syntax, 2) a new data structure. For simulation, the data must be a tree (unless we change the simulation core quite a bit). At least, there cannot be branches stemming from a midpoint of the soma (we have only boundary conditions at the two ends). So in any case, if we allow it, then the soma cannot be a single branch. This suggests that Soma should be a special class (see below). No other branch would exhibit this kind of issue.
+
+There is a general question of modeling here. Does it make sense to break up the soma in a sequence of little cylinders? Cable theory is based on the assumption that the neuron is isopotential in the radial direction. But in the case of the soma, we would end up with little cylinders that have large diameter and small length.
 
 ### The soma
 
