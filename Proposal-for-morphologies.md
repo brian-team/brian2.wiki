@@ -1,4 +1,4 @@
-_Note:_ Only the first section (core structures) should be considered mature, the rest is work in progress.
+_Note: Only the first section (core structures) should be considered mature, the rest is work in progress._
 
 Morphology are used for simulation, access and plotting. For simulation, the geometry doesn't actually matter, only the electrical properties do. For access, the Morphology class is used to return the index of the compartment. Plotting should also be dealt with by the Morphology class.
 
