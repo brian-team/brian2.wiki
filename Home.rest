@@ -2,7 +2,7 @@ This wiki is used for in-progress documentation and discussions. It should use r
 
 Discussion
 ----------
-* `Markov models of ion channels <https://github.com/brian-team/brian2/wiki/Markov-models-of-ionic-channels>`
+* `Markov models of ion channels <https://github.com/brian-team/brian2/wiki/Markov-models-of-ionic-channels>`_
 * `Multicompartmental modeling <https://github.com/brian-team/brian2/wiki/Open-questions:-Multicompartmental-modeling>`_
 * `Synapse creation <https://github.com/brian-team/brian2/wiki/Synapse-creation>`_
 * `Plotting current loops <https://github.com/brian-team/brian2/wiki/Plotting-current-loops>`_
