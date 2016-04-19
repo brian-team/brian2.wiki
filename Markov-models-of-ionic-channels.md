@@ -6,4 +6,4 @@ A Markov model consists of states and transition rates between them, which are t
 
 C <-> O
 
-
+with
