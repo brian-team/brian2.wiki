@@ -4,7 +4,7 @@ Currently, Brian is designed mainly for Hodgkin-Huxley type models. It is possib
 
 A Markov model consists of states and transition rates between them, which are typically voltage-dependent, but could also depend on concentrations (ions or ligands). Here I only consider models that are expressed as a graph between states. For example, one might consider the following two-state model:
 
-C <-> O
+`C <-> O`
 
 with two transition rates (in Hz). To each state corresponds a variable between 0 and 1 representing the probability that the channel is in that state. Therefore I propose the following syntax:
 
@@ -45,8 +45,7 @@ It might be possible that the structure of the matrix helps. It has the followin
 
 A natural generalization is with binding models. For example, a calcium-inactivated channel would look like this:
 
-C <-> O
-
-O + [Ca] <-> I
+`C <-> O`
+`O + [Ca] <-> I`
 
 Then we would also need to introduce a syntax for concentrations. It needs a little bit of thought.
