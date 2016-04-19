@@ -8,7 +8,7 @@ C <-> O
 
 with two transition rates (in Hz). To each state corresponds a variable between 0 and 1 representing the probability that the channel is in that state. Therefore I propose the following syntax:
 
-C->O, exp(a*v)
+C->O, exp(a**v)
 
 O->C, exp(b*v)
 
