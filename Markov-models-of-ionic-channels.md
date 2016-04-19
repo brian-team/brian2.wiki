@@ -9,6 +9,7 @@ C <-> O
 with two transition rates (in Hz). To each state corresponds a variable between 0 and 1 representing the probability that the channel is in that state. Therefore I propose the following syntax:
 
 C->O, exp(a*v)
+
 O->C, exp(b*v)
 
 That is, each line defines a transition between two states, with its transition rate in Hz. The full graph together with the list of states is obtained when all lines are gathered. We may replace the comma with some other delimiter (for example space). Then the corresponding variables C and O are created. For example, there could be a membrane equation as follows:
@@ -38,13 +39,14 @@ Therefore, a good approach would be to use exact linear integration with fixed v
 
 S(t+dt) = exp(M(v).dt).S(t)
 
-It might be possible that the structure of the matrix helps. It has the following property: sum(M(i,j),i=1..,) = 0 for every J.
+It might be possible that the structure of the matrix helps. It has the following property: sum(M(i,j),i=1..,) = 0 for every j.
 
 ## Perspective
 
 A natural generalization is with binding models. For example, a calcium-inactivated channel would look like this:
 
 C <-> O
+
 O + [Ca] <-> I
 
 Then we would also need to introduce a syntax for concentrations. It needs a little bit of thought.
