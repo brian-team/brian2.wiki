@@ -8,13 +8,13 @@ C <-> O
 
 with two transition rates (in Hz). To each state corresponds a variable between 0 and 1 representing the probability that the channel is in that state. Therefore I propose the following syntax:
 
-C->O, exp(a**v)
+C->O, exp(a*v)
 
 O->C, exp(b*v)
 
 That is, each line defines a transition between two states, with its transition rate in Hz. The full graph together with the list of states is obtained when all lines are gathered. We may replace the comma with some other delimiter (for example space). Then the corresponding variables C and O are created. For example, there could be a membrane equation as follows:
 
-dv/dt = g*O*(E-v) : volt
+`dv/dt = g*O*(E-v) : volt`
 
 ## Gathering
 
