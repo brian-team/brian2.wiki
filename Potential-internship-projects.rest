@@ -1,0 +1,41 @@
+Import NeuroML morphologies
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+**Description:** While Brian 2 is most commonly used to simulate networks of single-compartment neurons, it also offers support for multi-compartmental models of potentially complex morphologies (see `documentation <http://brian2.readthedocs.io/en/stable/user/multicompartmental.html>`_). While it already offers support to import morphologies in the `SWC format <http://www.neuronland.org/NLMorphologyConverter/MorphologyFormats/SWC/Spec.html>`_ (the format used for morphologies on `neuromorpho.org <http://neuromorpho.org/>`_), this only concerns the morphologies and not the ion channels and their distributions across the neuron. In recent years, `NeuroML <https://neuroml.org/>`_ has emerged as a common standard to describe detailed models in a simulator-independent way, and a significant number of models ported to this format has been made available (see `opensourcebrain.org <http://www.opensourcebrain.org/>`_).
+
+The aim of this project is to:
+
+- Implement support to import NeuroML morphologies from Brian 2
+- Add convenient (semi-manual) access to other information stored in the NeuroML file, i.e. the `LEMS <http://lems.github.io/LEMS/>`_ definitions of the ion channels and their distribution
+- Test and evaluate differences between simulations of NeuroML models in Brian 2 and other simulators (such as `NEURON <http://neuron.yale.edu/neuron/>`_)
+
+**Skills:** Python programming, experience with computational neuroscience desirable, experience with XML-based formats helpful
+
+Random numbers
+^^^^^^^^^^^^^^
+
+**Description:** Random numbers are an important part of neural simulations, used when setting up a simulation (stochastic synaptic connectivity, random distribution of synaptic weights or delays, etc.) as well as during a simulation (simplified "Poisson neurons", stochastically fluctuating input conductances, unreliable synapses,etc.). Currently, Brian 2 generates random numbers using the well-established `Mersenne Twister algorithm <https://en.wikipedia.org/wiki/Mersenne_Twister>`_ (the algorithm that is also used in the `numpy library <http://www.numpy.org/>`_). The current system allows the generation of reproducible random numbers but has a few short-comings:
+
+- Random number generation is somewhat slow
+- Random numbers are not reproducible across code generation targets and across different numbers of threads
+We would like to improve the random number generation system, by:
+- Introducing a general interface that allows to switch to a different random number generator
+- Integrating an existing `Counter-based random number generator <https://en.wikipedia.org/wiki/Counter-based_random_number_generator_(CBRNG)>`_ (e.g. `Random123 <http://www.thesalmons.org/john/random123/>`_, also used by the `NEURON simulator <https://www.neuron.yale.edu/neuron/static/docs/help/neuron/general/classes/random.html#Random123>`_) into Brian 2, and implementing random number calls in a way that allows to reproduce random number streams independent of the code generation target and the number of threads.
+- Evaluating and documenting the options for the user
+
+**Skills:** Python and C programming, experience with using mathematical libraries desirable, experience with computational neuroscience helpful
+
+Numerical integration
+^^^^^^^^^^^^^^^^^^^^^
+
+**Description:** In Brian 2, differential equations are solved symbolically and transformed into a series of statements that will then converted into the final target-language code and executed every time step (for more details, see `our paper <http://journal.frontiersin.org/article/10.3389/fninf.2014.00006/full>`_). While this explicit solution makes the numerical integration procedure very transparent and explicit, it has also some short-comings:
+
+- Integration is limited to fixed-step updates, with the same integration timestep for all neurons/synapses within a population
+- For complex equations, symbolically solving the equations takes a significant of time, which is inconvenient for short-running simulations.
+
+We would therefore like to extend the current system, by:
+
+- allowing for a new approach to numerical integration (more similar to the standard approach in most simulators): generate code that describes the system of differential equations (and possibly the Jacobian) and calls a solver (e.g. from the `scipy project <https://docs.scipy.org/doc/scipy-0.18.1/reference/integrate.html>`_ or the `GSL <https://www.gnu.org/software/gsl/manual/html_node/Ordinary-Differential-Equations.html>`_)
+- Evaluating and documenting the options for the user
+
+**Skills:** Python and C programming, experience with solving differential equations numerically desirable, experience with computational neuroscience helpful
